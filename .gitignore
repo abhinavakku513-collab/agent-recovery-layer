@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.env
+results/
+test_results/
+test_verdict/
+*.zip

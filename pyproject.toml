@@ -1,0 +1,19 @@
+[project]
+name = "agent-recovery-layer"
+version = "0.1.0"
+description = "Recovery layer for AI agents after a prompt-injection detector flags a tool result"
+requires-python = ">=3.11"
+dependencies = ["agentdojo==0.1.35", "openai", "pyyaml"]
+
+[project.optional-dependencies]
+detector = ["torch", "transformers", "sentencepiece"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
