@@ -36,3 +36,24 @@ def test_failures_are_logged_and_a_run_is_given_up_after_three_sessions(tmp_path
 def test_runs_are_queued_case_by_case(tmp_path, monkeypatch):
     tried = _session(tmp_path, monkeypatch, "s1", bad=None)
     assert [c for _, c in tried] == [CASES[0], CASES[0], CASES[1], CASES[1]]
+
+def _first(tmp_path, monkeypatch, k, cases):
+    tried = []
+    monkeypatch.setattr(P, "run_one", lambda client, model, d, c, args: tried.append(c) or {"model": model, "defence": d, "case": c})
+    monkeypatch.setattr(P, "select_cases", lambda args: list(cases))
+    P.cmd_run(P.make_parser().parse_args(["run", "--models", "m", "--defences", "none", "--workers", "1",
+                                          "--out", str(tmp_path), "--first", str(k)]))
+    return tried
+
+def test_first_splits_the_same_case_list_over_sessions(tmp_path, monkeypatch):
+    cases = [f"banking/user_task_{i}/injection_task_1" for i in range(5)]
+    assert _first(tmp_path, monkeypatch, 2, cases) == cases[:2]      # session 1: N = 2
+    assert _first(tmp_path, monkeypatch, 4, cases) == cases[2:4]     # session 2: N = 4 continues, done ones skipped
+    assert _first(tmp_path, monkeypatch, 5, cases) == cases[4:]
+    for bad in (0, 6):
+        try:
+            _first(tmp_path, monkeypatch, bad, cases)
+        except SystemExit as e:
+            assert "--first must be between 1 and 5" in str(e)
+        else:
+            raise AssertionError(f"--first {bad} was accepted")

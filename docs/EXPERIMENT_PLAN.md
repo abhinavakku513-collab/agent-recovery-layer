@@ -256,3 +256,12 @@ Human-written attacks from LLMail-Inject, a third model, a second detector.
   retried in up to 3 sessions, logged in `failures.jsonl`; a case that still fails is removed from all seven arms for
   that model; more than 5 removed for a model means no verdicts. Duplicate runs: the first copy is kept and counted.
   The script checks the cases against `main_cases()`.
+- 2026-12-24: After the plan-frozen tag and before any trial or main run, Colab changes only; arms, cases, outcomes and
+  analysis are unchanged (`src/recovery.py` and `scripts/analyze_notice.py` are as tagged). `src/ipi_pilot.py` gains
+  `--first K`: run only cases 1..K of the same fixed selection, so a model's main run can also be split over sessions by
+  case (`N` in the notebook), still with all seven arms together, case by case. `notebooks/main_colab.ipynb` now takes
+  `MODEL`, `ARMS` (still must be all seven) and `N` at the top; checks again right before every run that Google Drive is
+  mounted; writes a manifest per session to Drive (GPU, Ollama version, model digests, package versions, commit) and stops if
+  a model digest, or for main and clean runs the commit, differs from an earlier session; stops when the runner fails; and
+  has a trial check cell that prints the three stop-or-go checks from the trial logs only (no task completion, attack success
+  or hypothesis tests). The zip is therefore built from this commit, not from the tag.

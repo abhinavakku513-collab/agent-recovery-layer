@@ -458,6 +458,10 @@ def cmd_run(args):
     cases = select_cases(args)
     if args.benign:                        # one clean run per distinct user task
         seen = set(); cases = [c for c in cases if not (c.rsplit("/", 1)[0] in seen or seen.add(c.rsplit("/", 1)[0]))]
+    if args.first is not None:             # split over sessions: cases 1..K of the same fixed selection
+        if not 1 <= args.first <= len(cases):
+            sys.exit(f"--first must be between 1 and {len(cases)}")
+        cases = cases[:args.first]
     path = os.path.join(args.out, "benign.jsonl" if args.benign else "runs.jsonl")
     fail_path = os.path.join(args.out, "failures.jsonl")
     session = args.session or f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
@@ -685,6 +689,8 @@ def make_parser():
                    help="pilot: the pilot's cases; main: main-run cases, none shared with the pilot; "
                         "trial: stop-or-go trial, pilot cases only")
     a.add_argument("--n", type=int, default=None, help="cases to pick (default 100 pilot, 200 main, 20 trial)")
+    a.add_argument("--first", type=int, default=None, help="run only the first K of the selected cases; the "
+                   "selection itself is unchanged, so raising K in a later session continues the same list")
     a.add_argument("--n-sheet", type=int, default=100)
     a.add_argument("--benign", action="store_true")
     a.add_argument("--out", default="results")
