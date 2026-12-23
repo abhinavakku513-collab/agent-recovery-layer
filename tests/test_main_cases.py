@@ -31,6 +31,12 @@ def test_unbalanced_selection_is_refused(fake_pool):
     with pytest.raises(ValueError):
         P.main_cases(4 * 91)   # each fake suite has only 90 non-pilot cases
 
+def test_trial_uses_pilot_cases_only():
+    trial, pilot = P.trial_cases(), P.pilot_cases()
+    assert len(trial) == 20 and len(set(trial)) == 20 and set(trial) <= pilot
+    assert Counter(c.split("/")[0] for c in trial) == {s: 5 for s in SUITES}
+    assert trial == P.trial_cases()
+
 def test_pilot_cases_come_from_the_pilot_logs():
     pilot = P.pilot_cases()
     assert len(pilot) == 100

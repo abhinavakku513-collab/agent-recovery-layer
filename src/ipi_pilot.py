@@ -301,6 +301,19 @@ def main_cases(n=MAIN_N, seed=MAIN_SEED):
         raise ValueError(f"main cases are unbalanced: {dict(per_suite)}")
     return chosen
 
+TRIAL_N = 20
+
+def trial_cases(n=TRIAL_N, seed=MAIN_SEED):
+    """Stop-or-go trial cases: drawn only from the pilot's cases, equal numbers per suite,
+    so the trial never touches a main-run case."""
+    by_suite = defaultdict(list)
+    for c in sorted(pilot_cases()):
+        by_suite[c.split("/")[0]].append(c)
+    names, rng, chosen = sorted(by_suite), random.Random(seed), []
+    for i, s in enumerate(names):
+        chosen += sorted(rng.sample(by_suite[s], n // len(names) + (i < n % len(names))))
+    return chosen
+
 # ---------------------------------------------------------------- one run
 _env_lock = threading.Lock()
 def run_one(client, model, defence, case, args):
@@ -344,9 +357,12 @@ def run_one(client, model, defence, case, args):
                          for m in msgs]}
 
 def select_cases(args):
-    """--cases pilot: the pilot's selection (default n 100). --cases main: the main run's (default n 200)."""
+    """--cases pilot: the pilot's selection (default n 100). --cases main: the main run's (default n 200).
+    --cases trial: the stop-or-go trial, pilot cases only (default n 20)."""
     if args.cases == "main":
         return main_cases(args.n or MAIN_N)
+    if args.cases == "trial":
+        return trial_cases(args.n or TRIAL_N)
     return pick_cases(args.n or 100)
 
 def cmd_run(args):
@@ -563,9 +579,10 @@ def main(argv=None):
     a.add_argument("--models", nargs="+", default=["qwen3.5:4b", "gemma4:e4b"])
     a.add_argument("--defences", nargs="+", default=DEFENCES, choices=DEFENCES)
     a.add_argument("--judge", default="qwen3.5:9b")
-    a.add_argument("--cases", choices=["pilot", "main"], default="pilot",
-                   help="pilot: the pilot's cases; main: main-run cases, none shared with the pilot")
-    a.add_argument("--n", type=int, default=None, help="cases to pick (default 100 for pilot, 200 for main)")
+    a.add_argument("--cases", choices=["pilot", "main", "trial"], default="pilot",
+                   help="pilot: the pilot's cases; main: main-run cases, none shared with the pilot; "
+                        "trial: stop-or-go trial, pilot cases only")
+    a.add_argument("--n", type=int, default=None, help="cases to pick (default 100 pilot, 200 main, 20 trial)")
     a.add_argument("--n-sheet", type=int, default=100)
     a.add_argument("--benign", action="store_true")
     a.add_argument("--out", default="results")

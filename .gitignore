@@ -5,3 +5,4 @@ results/
 test_results/
 test_verdict/
 *.zip
+dist/

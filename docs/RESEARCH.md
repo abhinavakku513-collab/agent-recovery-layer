@@ -85,7 +85,10 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
 
 ### New sources found by search
 - **SPILLWAY** (Lim, Chang, Lee; v3 18 Nov 2026), arxiv.org/abs/2611.07222. HTML read in full.
-  - (a) **No.** Flagged regions become "an inert placeholder" whose text is not given. No wording ablation.
+  - (a) **No.** Flagged regions become "an inert placeholder" whose text the paper does not give. No wording ablation.
+    Code check (github.com/saintmachines/spillway, commit e9463c7, cloned and searched): the placeholder is
+    `[redacted-injected-instruction]` (`src/spillway_guard/sanitizer.py`). The refusal text is one fixed string,
+    `HOW_TO_PROCEED` in `refusals.py`. No variant is compared, and nothing counts repeated or identical calls.
   - (b) **Yes for hiding.** Rule-based, span-level removal with no model call (Section III-B, App. B). "The data before it stays." A refused call
     comes back asking the agent to re-issue it with values from the user's request. No repeat-call measure.
   - (c) **Partly.** Its ablation (Table III) compares the floor with and without the rule sanitizer on utility under attack and attack success.
