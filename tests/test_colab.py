@@ -59,3 +59,23 @@ def test_case_check_cell_on_an_unzipped_build(tmp_path):
     assert "trial cases: 20 | all are pilot cases: True" in r.stdout
     # until the main arms exist in the runner (docs/PROMPTS.md, prompt 2) the cell must stop with this message
     assert r.returncode == 0 or "are not in src/ipi_pilot.py yet" in r.stderr, r.stderr[-2000:]
+
+def _guard():
+    return next(c for c in cells() if "Never split the work by arm" in c)
+
+def test_notebook_refuses_to_split_the_work_by_arm():
+    ok = {"ARMS": setting("ARMS"), "CLEAN_ARMS": setting("CLEAN_ARMS"), "MODELS": "qwen3.5:4b"}   # one model: allowed
+    exec(_guard(), dict(ok))
+    for bad in ({"ARMS": "n_inj n_inj_final"}, {"ARMS": " ".join(reversed(setting("ARMS").split()))},
+                {"CLEAN_ARMS": "none n_inj"}, {"MODELS": ""}):
+        with pytest.raises(RuntimeError):
+            exec(_guard(), {**ok, **bad})
+    code = cells()
+    assert code.index(_guard()) == 1                      # right after the settings, before anything runs
+
+def test_notebook_logs_failures_by_session():
+    code = "\n".join(cells())
+    assert "SESSION_FILE = '/content/session_id.txt'" in code
+    runs = [c for c in cells() if "python src/ipi_pilot.py run" in c]
+    assert len(runs) == 3 and all("--session {SESSION}" in c for c in runs)
+    assert all("--defences {ARMS}" in c or "--defences {CLEAN_ARMS}" in c for c in runs)

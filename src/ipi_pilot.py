@@ -444,26 +444,47 @@ def select_cases(args):
         return trial_cases(args.n or TRIAL_N)
     return pick_cases(args.n or 100)
 
+GIVE_UP = 3   # sessions: a run that failed on server errors in this many sessions is not tried again (plan, rule 10)
+
+def failed_sessions(failures):
+    """(model, arm, case, clean?) -> sessions in which that run failed on a server error."""
+    out = defaultdict(set)
+    for f in failures:
+        out[(f["model"], f["defence"], f["case"], bool(f.get("benign")))].add(f["session"])
+    return out
+
 def cmd_run(args):
     client = openai.OpenAI(base_url=args.base_url, api_key=args.api_key, timeout=900, max_retries=3)
     cases = select_cases(args)
     if args.benign:                        # one clean run per distinct user task
         seen = set(); cases = [c for c in cases if not (c.rsplit("/", 1)[0] in seen or seen.add(c.rsplit("/", 1)[0]))]
     path = os.path.join(args.out, "benign.jsonl" if args.benign else "runs.jsonl")
+    fail_path = os.path.join(args.out, "failures.jsonl")
+    session = args.session or f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
     done = {key(r) for r in read(path)}
+    gave_up = {k[:3] for k, v in failed_sessions(read(fail_path)).items() if k[3] == bool(args.benign) and len(v) >= GIVE_UP}
+    skip = done | gave_up
     failed = 0
     for model in args.models:              # one model at a time: avoids reloading weights
-        todo = [(d, c) for c in cases for d in args.defences if (model, d, c) not in done]
-        print(f"{model}: {len(todo)} runs to do", flush=True)
+        # case by case: all arms of a case are queued together (the notebook always passes every arm)
+        todo = [(d, c) for c in cases for d in args.defences if (model, d, c) not in skip]
+        stop = sorted(c for (m, d, c) in gave_up if m == model and (m, d, c) not in done)
+        if stop:
+            print(f"{model}: not tried again (failed on server errors in {GIVE_UP} sessions): {stop}", flush=True)
+        print(f"{model}: {len(todo)} runs to do (session {session})", flush=True)
         t0 = time.time()
         with ThreadPoolExecutor(args.workers) as ex:
             fs = {ex.submit(run_one, client, model, d, c, args): (d, c) for d, c in todo}
             for i, f in enumerate(as_completed(fs), 1):
                 try:
                     append(path, f.result())
-                except Exception as e:     # server problem: NOT saved, so a rerun retries it
+                except Exception as e:     # server problem: NOT saved, so a rerun retries it; the failure is logged
                     failed += 1
                     print("  not saved:", fs[f], type(e).__name__, str(e)[:200], flush=True)
+                    d, c = fs[f]
+                    append(fail_path, {"model": model, "defence": d, "case": c, "benign": bool(args.benign),
+                                       "session": session, "error": f"{type(e).__name__}: {str(e)[:300]}",
+                                       "time": time.strftime("%Y-%m-%d %H:%M:%S")})
                     if failed >= 10 and failed > i / 2:
                         ex.shutdown(cancel_futures=True)
                         sys.exit("Too many server errors. Fix the server, then run this again.")
@@ -675,6 +696,8 @@ def make_parser():
     a.add_argument("--max-tokens", type=int, default=2048)
     a.add_argument("--max-steps", type=int, default=15)
     a.add_argument("--workers", type=int, default=2)
+    a.add_argument("--session", default=None, help="session id for failures.jsonl (the notebook sets one per Colab "
+                                                    "runtime; default: start time and process id)")
     return a
 
 def main(argv=None):
