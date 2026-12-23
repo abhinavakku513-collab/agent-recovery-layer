@@ -1,8 +1,17 @@
 # Recovery layer for AI agents
 
-Detectors stop prompt injections but can also break the agent's work. This project tests what the agent should be given
-after a detector fires, and turns the answer into a small library. It has tested code, 800 real pilot runs, research
-notes, a fixed plan and prompts. The library has not been shown to work with real agents yet.
+Detectors stop prompt injections but can also break the agent's work. When a detector hides a tool result, the agent gets a
+short notice in its place. The main question here: with the detector held fixed, does the wording of that notice change how
+many tasks the agent completes and how often it repeats the same call? To our knowledge, the wording of denials for blocked
+tool calls has been studied, but not the wording of the notice that replaces a withheld tool result.
+
+The project also packages a small recovery layer that hides only the flagged fields of a tool result. That idea is not new:
+span- and field-level removal already exists in SPILLWAY (arxiv.org/abs/2611.07222) and taintwall
+(github.com/Funkevi/taintwall), and AutoDojo (arxiv.org/abs/2606.15057) compares sentence-level removal with an LLM sanitizer.
+Here it is a secondary comparison. See `docs/RESEARCH.md` for what each of these does and does not cover.
+
+The repo has tested code, 800 real pilot runs, research notes, a fixed plan and prompts. Nothing has been shown to work with
+real agents yet.
 
 ## Set up (Windows, PowerShell)
 1. Install Git, Claude Code and uv (`winget install astral-sh.uv`, then reopen the terminal).

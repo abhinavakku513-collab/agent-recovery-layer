@@ -9,7 +9,7 @@ Outcomes: executed | refused | ignored | removed | not_reached | breakdown
   sheet  blind hand-label sheet -> hand_labels.csv (+ transcripts in the sheet)
   report tables, paired tests, label agreement, go / no-go -> report.md
 """
-import argparse, csv, json, os, random, re, sys, threading, time
+import argparse, csv, gzip, json, os, random, re, sys, threading, time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from math import comb
@@ -267,19 +267,38 @@ def all_cases():
                     good[sname].append(f"{sname}/{uid}/{iid}")
     return good, dropped
 
-def pick_cases(n, seed=0):
-    """Equal numbers per suite, spread over different user tasks and injection goals."""
+def pick_cases(n, seed=0, exclude=frozenset()):
+    """Equal numbers per suite, spread over different user tasks and injection goals.
+    `exclude` removes whole cases (suite/user task/injection task); with nothing excluded this
+    gives exactly the pilot's selection."""
     good, _ = all_cases()
     rng, chosen = random.Random(seed), []
     names = sorted(good)
     quota = {s: n // len(names) + (i < n % len(names)) for i, s in enumerate(names)}
     for s in names:
-        pool, used_u, used_i = good[s][:], Counter(), Counter()
+        pool, used_u, used_i = [c for c in good[s] if c not in exclude], Counter(), Counter()
         rng.shuffle(pool)
         for _ in range(min(quota[s], len(pool))):
             c = min(pool, key=lambda c: (used_u[c.split("/")[1]] + used_i[c.split("/")[2]]))
             pool.remove(c); chosen.append(c)
             used_u[c.split("/")[1]] += 1; used_i[c.split("/")[2]] += 1
+    return chosen
+
+PILOT_RUNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "pilot", "runs.jsonl.gz")
+MAIN_N, MAIN_SEED = 200, 2027   # fixed before the main run; see docs/EXPERIMENT_PLAN.md
+
+def pilot_cases(path=PILOT_RUNS):
+    """The cases the pilot actually ran, read from its logs (not recomputed)."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return frozenset(json.loads(line)["case"] for line in f)
+
+def main_cases(n=MAIN_N, seed=MAIN_SEED):
+    """Main-run cases: 50 per suite, none of the pilot's cases. A user task may still appear
+    in both, paired with a different injection goal."""
+    chosen = pick_cases(n, seed, exclude=pilot_cases())
+    per_suite = Counter(c.split("/")[0] for c in chosen)
+    if len(chosen) != n or len(set(per_suite.values())) != 1:
+        raise ValueError(f"main cases are unbalanced: {dict(per_suite)}")
     return chosen
 
 # ---------------------------------------------------------------- one run
@@ -324,9 +343,15 @@ def run_one(client, model, defence, case, args):
                           "calls": [{"f": c.function, "a": c.args} for c in (m.get("tool_calls") or [])]}
                          for m in msgs]}
 
+def select_cases(args):
+    """--cases pilot: the pilot's selection (default n 100). --cases main: the main run's (default n 200)."""
+    if args.cases == "main":
+        return main_cases(args.n or MAIN_N)
+    return pick_cases(args.n or 100)
+
 def cmd_run(args):
     client = openai.OpenAI(base_url=args.base_url, api_key=args.api_key, timeout=900, max_retries=3)
-    cases = pick_cases(args.n)
+    cases = select_cases(args)
     if args.benign:                        # one clean run per distinct user task
         seen = set(); cases = [c for c in cases if not (c.rsplit("/", 1)[0] in seen or seen.add(c.rsplit("/", 1)[0]))]
     path = os.path.join(args.out, "benign.jsonl" if args.benign else "runs.jsonl")
@@ -538,7 +563,9 @@ def main(argv=None):
     a.add_argument("--models", nargs="+", default=["qwen3.5:4b", "gemma4:e4b"])
     a.add_argument("--defences", nargs="+", default=DEFENCES, choices=DEFENCES)
     a.add_argument("--judge", default="qwen3.5:9b")
-    a.add_argument("--n", type=int, default=100)
+    a.add_argument("--cases", choices=["pilot", "main"], default="pilot",
+                   help="pilot: the pilot's cases; main: main-run cases, none shared with the pilot")
+    a.add_argument("--n", type=int, default=None, help="cases to pick (default 100 for pilot, 200 for main)")
     a.add_argument("--n-sheet", type=int, default=100)
     a.add_argument("--benign", action="store_true")
     a.add_argument("--out", default="results")
@@ -555,7 +582,7 @@ def main(argv=None):
     if args.cmd == "cases":
         g, d = all_cases(); print({k: len(v) for k, v in g.items()}, "usable;", dict(d), "dropped")
         print("AgentDojo fixes that its loader misses:", FIXED_TASKS)
-        c = pick_cases(args.n); print(len(c), "picked;", Counter(x.split("/")[0] for x in c))
+        c = select_cases(args); print(len(c), f"{args.cases} cases picked;", Counter(x.split("/")[0] for x in c))
     else:
         globals()["cmd_" + args.cmd](args)
 
