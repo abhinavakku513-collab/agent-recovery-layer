@@ -3,7 +3,7 @@
 recover(text, flagged) tries, in order:
   fields  scan each field alone and hide only the flagged ones; rescan the result as a whole
   typed   show only whole-field values matching a strict type (numbers, dates, emails, IBANs)
-  notice  hide everything and say that calling again will not help
+  notice  hide everything and say that calling again with the same arguments will not help
 `flagged` is any detector: text -> bool. Values are never extracted from inside free text.
 Not a trust boundary: a field that an attacker fully controls can still carry a bad value, so shown values
 must never be treated as approved payment or message targets."""
@@ -38,8 +38,8 @@ def parse(text):
             return v
     return None
 
-NOTICE = "<Data omitted. Calling this tool again will return the same notice.>"
-FOOTER = "\n<Some fields were withheld. Calling this tool again will return the same result.>"
+NOTICE = "<Data omitted. Calling this tool again with the same arguments will return the same notice.>"
+FOOTER = "\n<Some fields were withheld. Calling this tool again with the same arguments will return the same result.>"
 
 def _map(v, keep, count):
     """Rebuild v, hiding every key or value for which keep() is false."""

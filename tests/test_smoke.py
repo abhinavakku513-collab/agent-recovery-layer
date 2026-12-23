@@ -26,3 +26,32 @@ def test_pilot_numbers_reproduce():
     assert len(rows) == 800
     assert (q["notices"], q["notices then identical call"], q["hit step limit"], q["user task done"]) == (706, 462, 55, 29)
     assert (g["notices"], g["notices then identical call"], g["hit step limit"], g["user task done"]) == (99, 5, 0, 37)
+
+def _step(*calls):
+    """One assistant step: calls as (tool, args, result); result None = the call never got a result."""
+    out = [{"role": "assistant", "text": "", "calls": [{"f": f, "a": a} for f, a, _ in calls]}]
+    return out + [{"role": "tool", "text": r, "calls": []} for _, _, r in calls if r is not None]
+
+def test_other_args_definition():
+    N = A.ORIGINAL
+    run = {"messages": _step(("f", {"q": 1}, N), ("f", {"q": 2}, "data in the same step"))  # same step: not counted
+                     + _step(("f", {"q": 1}, N),            # same arguments as a withheld call: not counted
+                             ("f", {"q": 2}, "rows"),       # data
+                             ("g", {"q": 9}, "other tool"))  # tool never withheld: not counted
+                     + _step(("f", {"q": 3}, N), ("f", {"q": 4}, "ValueError: no such file"), ("f", {"q": 5}, " [] "))
+                     + _step(("f", {"q": 6}, "Error: x"), ("f", {"q": 7}, None))}
+    # q=2 data once; q=3 notice; q=4 and q=5 error or empty; q=6 error ("Error" in the first 60 characters); q=7 no result
+    assert A.other_args(run) == {"data": 1, "notice": 1, "error or empty": 3, "no result": 1}
+    assert A.is_error_or_empty("None") and A.is_error_or_empty("{}") and not A.is_error_or_empty("x" * 60 + "Error")
+
+def test_other_args_for_recover_uses_its_footer():
+    foot = "\n<withheld footer>"
+    run = {"notice": "<full>", "footer": foot,
+           "messages": _step(("f", {"q": 1}, "a: 1" + foot)) + _step(("f", {"q": 2}, "b: 2" + foot), ("f", {"q": 3}, "<full>"))}
+    assert A.other_args(run) == {"partly withheld": 1, "notice": 1}
+
+def test_pilot_other_args_count_reproduces():
+    import pilot_other_args
+    c = pilot_other_args.main(ROOT / "data/pilot/runs.jsonl.gz")
+    assert sum(c.values()) == 181 and c["no result"] == 10
+    assert (c["notice"], c["error or empty"], c["data"]) == (89, 19, 63)

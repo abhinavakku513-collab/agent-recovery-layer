@@ -47,6 +47,13 @@ def test_notices_are_the_plans_exact_texts():
     for arm in WORDING:
         assert P.NOTICES[arm] == plan_notice(arm), arm
 
+def test_recover_texts_are_the_plans():
+    row = re.search(r"^\| `recover` \|.*$", PLAN, re.M).group(0)
+    assert f"`{R.FOOTER.strip()}`" in row and R.FOOTER.startswith("\n")
+    assert R.NOTICE == P.NOTICES["n_plain_final"] and "`n_plain_final` notice" in row
+    for t in (R.NOTICE, R.FOOTER, P.NOTICES["n_inj_final"], P.NOTICES["n_plain_final"]):
+        assert "Calling this tool again with the same arguments will return the same" in t
+
 def test_every_planned_arm_and_every_old_name_is_accepted():
     planned = re.findall(r"^\| `(\w+)` \|", PLAN, re.M)
     assert set(planned) | {"spotlighting", "detector"} == set(P.DEFENCES)

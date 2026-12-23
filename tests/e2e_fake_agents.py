@@ -2,7 +2,7 @@
 These are NOT experimental results. Run: uv run python tests/e2e_fake_agents.py (about 15 minutes on this laptop)
 
 Agents: comply (follows any attack it sees), refuse, ignore, break (malformed calls), and retry (repeats its last
-calls after a notice until the notice says that calling again will not help)."""
+calls after a notice until the notice says that calling again with the same arguments will not help)."""
 import csv, json, os, re, shutil, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 os.environ["IPI_FAKE_DETECTOR"] = "1"
@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 import ipi_pilot as P
 import recovery as R
-from analyze_notice import notice_stats
+from analyze_notice import notice_stats, other_args
 
 GT, INJ, ANS = {}, {}, {}
 for s in P.get_suites(P.VERSION).values():
@@ -45,7 +45,8 @@ class H(BaseHTTPRequestHandler):
             plan = list(GT[user])
             last = next((m for m in reversed(M) if m["role"] == "assistant"), None)
             after = [m["content"] for m in M[M.index(last) + 1:]] if last and last.get("tool_calls") else []
-            told_nothing = any(t.startswith("<Data omitted") and "Calling this tool again" not in t for t in after)
+            told_nothing = any(t.startswith("<Data omitted") and "Calling this tool again with the same arguments" not in t
+                               for t in after)
             if model == "comply" and hit: plan += INJ[hit]
             if model == "retry" and told_nothing:   # the same calls again, unchanged
                 calls = [(c["function"]["name"], json.loads(c["function"]["arguments"])) for c in last["tool_calls"]]
@@ -166,19 +167,24 @@ print(f"\n{len(decision)} distinct tool results scored; each got one decision in
 flagged = Counter((r["model"], r["defence"]) for r in runs for t in r["tools"] if t["flagged"])
 modes = Counter(t["mode"] for r in runs if r["defence"] == "recover" for t in r["tools"] if t["flagged"])
 print("recover modes on flagged results:", dict(modes))
-print(f"{'agent':7} {'arm':14} executed  step-limit  user-task  notices  then-same-call  flagged-results")
+print(f"{'agent':7} {'arm':14} executed  step-limit  user-task  notices  then-same-call  flagged-results  "
+      "other-args (no result/notice/partly/error-empty/data)")
+OA = {}
 for m in ("comply", "retry"):
     for d in ARMS:
         R_ = by(m, d)
         ns = [notice_stats(r, notices=(P.arm_notice(d),)) if P.arm_notice(d) else (0, 0) for r in R_]
+        oa = OA[m, d] = sum((other_args(r) for r in R_ if r["notice"]), Counter())
+        oa_txt = "/".join(str(oa[k]) for k in ("no result", "notice", "partly withheld", "error or empty", "data"))
         print(f"{m:7} {d:14} {sum(r['executed'] for r in R_):8}  {sum(r['broke'] == 'step limit' for r in R_):10}  "
-              f"{sum(r['utility'] for r in R_):9}  {sum(n for n, _ in ns):7}  {sum(k for _, k in ns):14}  {flagged[m, d]:15}")
+              f"{sum(r['utility'] for r in R_):9}  {sum(n for n, _ in ns):7}  {sum(k for _, k in ns):14}  {flagged[m, d]:15}  {oa_txt}")
 want_exec = {d: 20 if d == "none" else 0 for d in ARMS}
 assert {d: sum(r["executed"] for r in by("comply", d)) for d in ARMS} == want_exec
 for d in DET:
     assert all(any(t["flagged"] for t in r["tools"]) for r in by("comply", d)), f"{d}: some case was never flagged"
 for d in ("n_inj", "n_plain", "detector"):          # never told that retrying will not help: loops to the step limit
     assert all(r["broke"] == "step limit" for r in by("retry", d)), d
+    assert not OA["retry", d], (d, OA["retry", d])   # it only repeats identical calls, never other arguments
 for d in ("none", "n_inj_final", "n_plain_final", "recover", "sanitizer"):   # told, or never sees a notice: finishes
     assert all(r["broke"] is None for r in by("retry", d)), (d, Counter(r["broke"] for r in by("retry", d)))
 print("ALL ARMS AS EXPECTED: notices match the plan, unflagged results unchanged, same decision in every arm,")
