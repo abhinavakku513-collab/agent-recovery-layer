@@ -436,6 +436,9 @@ All but the last were written in the plan's Changes section before any results w
   other arms are for the whole defence, not one part of it.
 - Hiding only flagged fields is existing work (SPILLWAY, taintwall, AutoDojo); see [RESEARCH.md](RESEARCH.md).
 - Values shown by `recover` are not safe to act on.
+- The `[withheld]` marker may itself trigger the detector on the rescan, so the recovery arm may have fallen back to a full
+  notice more often than intended. This was found after the results and is not tested on the main-run data.
+- So H3 says this version of the tool did not help. It does not rule out partial hiding in general.
 
 ## How to reproduce
 
