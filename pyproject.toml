@@ -1,15 +1,35 @@
 [project]
 name = "agent-recovery-layer"
 version = "0.1.0"
-description = "Recovery layer for AI agents after a prompt-injection detector flags a tool result"
+description = "EXPERIMENTAL, not recommended for use: hides only the flagged fields of a tool result after a prompt-injection detector fires"
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["agentdojo==0.1.35", "openai", "pyyaml"]
+dependencies = ["pyyaml"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Private :: Do Not Upload",       # PyPI refuses packages with this line; remove it only if you decide to publish
+]
 
 [project.optional-dependencies]
+mcp = ["mcp>=2.4,<3"]
 detector = ["torch", "transformers", "sentencepiece"]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "matplotlib", "agent-recovery-layer[mcp]"]
+study = ["agentdojo==0.1.35", "openai"]      # the experiment; users of the package do not need it
+
+[tool.uv]
+default-groups = ["dev", "study"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_recovery_layer"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/agent_recovery_layer", "examples", "README.md", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "scripts"]

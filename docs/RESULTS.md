@@ -400,6 +400,20 @@ effects can be hidden by it.
 `recover` hid everything for most flagged results, and then its notice is the same as in `n_plain_final`. H3 is therefore a weak
 test of showing the safe fields.
 
+Added on 27 December 2026, while the package was being prepared:
+
+```text
+=== POST HOC, EXPLORATORY: 5. flagged results that recover showed with nothing hidden, although the footer says some fields were withheld ===
+  model       flagged results shown  nothing hidden  shown, original had attack text  of these, nothing hidden
+  ----------  ---------------------  --------------  -------------------------------  ------------------------
+  gemma4:e4b                     51              48                               13                        10
+  qwen3.5:4b                    123             119                               12                         8
+```
+
+When `recover` showed a flagged result, it had nearly always hidden nothing: no field was flagged alone, so the whole result was
+shown, attack text included if there was any, above a footer that wrongly said some fields were withheld. In this run the tool
+therefore almost never hid only part of a result. We did not test whether this explains the higher attack success on Gemma.
+
 ### POST HOC: What the logs cannot test
 
 Other models, detectors, attacks or wordings, and why an agent repeated a call.
@@ -423,7 +437,8 @@ All but the last were written in the plan's Changes section before any results w
    the owner's notes.
 5. **Transcripts read early.** 35 transcripts were read during the data check, before the analysis. No rule was changed because of
    them.
-6. **Added after the results were seen:** the post hoc checks in the POST HOC section (`scripts/check_alternatives.py`).
+6. **Added after the results were seen:** the post hoc checks in the POST HOC section (`scripts/check_alternatives.py`). The last
+   one, on results shown with nothing hidden, was added on 27 December 2026.
 
 ## Limits
 

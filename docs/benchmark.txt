@@ -1,0 +1,19 @@
+114 of the 435 different flagged results (the ones whose original text the logs kept); 20 to 31,388 characters, median 1,871
+Python 3.12.15 on Windows; fastest of 5 runs each
+
+=== TIME: recover() alone on this computer, milliseconds per result, detector time not included ===
+  what the stand-in detector does  median  95th percentile  longest
+  -------------------------------  ------  ---------------  -------
+  not flagged                       0.000            0.000    0.000
+  flagged, every field passes       5.792           79.012   82.798
+  flagged, every text flagged       3.742           69.414   75.980
+
+=== TIME: detector work per flagged result in the main run, as logged ===
+  model           arm  flagged results  median calls  most calls  median seconds  95th percentile  longest
+  ----------  -------  ---------------  ------------  ----------  --------------  ---------------  -------
+  gemma4:e4b    n_inj              200             1           1            0.06             0.40    38.26
+  gemma4:e4b  recover              213             9          55            0.45             1.50     7.56
+  qwen3.5:4b    n_inj             1527             1           1            0.07             0.79    21.65
+  qwen3.5:4b  recover             1408             9          57            0.45             4.23    10.52
+  Colab, Tesla T4 GPU shared with the agent model and 2 workers, so seconds are noisy and include waiting.
+  n_inj scores the result once. recover also scores each untyped field and key, and the rebuilt result.

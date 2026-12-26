@@ -65,7 +65,7 @@ def _by(runs, m, d):
 def test_every_table_is_marked_post_hoc_and_gives_no_verdict(tables):
     text, T = tables
     heads = [x for x in text.splitlines() if x.startswith("===")]
-    assert list(T) == ["1", "2", "3a", "3b", "4"] and all(h.startswith("=== POST HOC, EXPLORATORY: ") for h in heads)
+    assert list(T) == ["1", "2", "3a", "3b", "4", "5"] and all(h.startswith("=== POST HOC, EXPLORATORY: ") for h in heads)
     assert text.startswith("POST HOC: written after the results were seen")
     for word in ("SUPPORTED", "AGAINST", "UNCLEAR", "TOO FEW", "RECOMMENDED", "NO INCREASE", "Holm"):
         assert word not in text
@@ -102,9 +102,16 @@ def test_recover_modes_are_counted_over_flagged_results(fake, tables):
         want = [modes.count(k) for k in ("fields", "typed", "notice")]
         assert min(want) > 0 and row[:5] == [m, str(len(modes)), *map(str, want)]
 
+def test_results_shown_with_nothing_hidden_are_counted_from_the_text_the_agent_saw():
+    msg = lambda t: {"role": "tool", "text": t, "calls": []}
+    tool = lambda mode, attack: {"mode": mode, "flagged": mode != "pass", "has_attack": attack, "withheld_fields": 0}
+    run = {"tools": [tool("fields", True), tool("fields", False), tool("typed", True), tool("notice", True), tool("pass", True)],
+           "messages": [msg("all of it"), msg("[withheld key 1]: 5"), msg("a: '[withheld]'"), msg("notice"), msg("clean")]}
+    assert C.shown_results(run) == [(True, True), (False, False), (True, False)]
+
 def test_results_page_keeps_post_hoc_tables_in_their_own_section():
     parts = re.split(r"(?m)^## ", (ROOT / "docs/RESULTS.md").read_text(encoding="utf-8"))
     post = [p for p in parts if p.startswith("POST HOC")]
-    assert len(post) == 1 and post[0].count("=== POST HOC, EXPLORATORY: ") == 5
+    assert len(post) == 1 and post[0].count("=== POST HOC, EXPLORATORY: ") == 6
     assert all("=== POST HOC" not in p for p in parts if p is not post[0])
     assert all("POST HOC" in h for h in re.findall(r"(?m)^### .*", post[0]))

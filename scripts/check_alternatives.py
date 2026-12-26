@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 import analyze_notice as A
+from check_main_runs import tool_pairs
 
 ROOT = Path(__file__).resolve().parents[1]
 N_ARMS = A.ARMS[1:5]
@@ -27,6 +28,12 @@ def next_step_repeats(run):
             nxt = next((x for x in M[i + 1:] if x["role"] == "assistant"), None)
             return None if nxt is None else any(key(c) in hidden for c in nxt["calls"])
     return None
+
+def shown_results(run):
+    """[(original had attack text, nothing was hidden)] for each flagged result that recover showed. Judged by the text the
+    agent saw: the logged count of withheld fields leaves out hidden keys."""
+    return [(bool(x.get("has_attack")), "[withheld" not in seen) for x, seen in tool_pairs(run)
+            if x["flagged"] and x["mode"] != "notice"]
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -78,6 +85,13 @@ def main(argv=None):
     o += A.table(LABEL, "4. what recover did with flagged results",
                  ["model", "flagged results", "some fields shown", "typed values only", "everything hidden",
                   "runs with a partly shown result"], rows)
+
+    rows = []
+    for m in A.MODELS:
+        t = [x for r in R[m]["recover"].values() for x in shown_results(r)]
+        rows.append([m, len(t), sum(full for _, full in t), sum(had for had, _ in t), sum(had and full for had, full in t)])
+    o += A.table(LABEL, "5. flagged results that recover showed with nothing hidden, although the footer says some fields were withheld",
+                 ["model", "flagged results shown", "nothing hidden", "shown, original had attack text", "of these, nothing hidden"], rows)
     print("\n".join(o))
 
 if __name__ == "__main__":

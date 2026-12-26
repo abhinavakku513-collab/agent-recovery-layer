@@ -53,7 +53,8 @@ detector, or other text around the attack, can give results closer to the stand-
 
 Two more results worth knowing:
 - With the stand-in, a flagged JSON result was shown in full: no field was flagged alone, and the rebuilt YAML differs from the
-  JSON that was flagged. The footer still said that some fields were withheld, although none were.
+  JSON that was flagged. The footer still said that some fields were withheld, although none were. This also happened with the real detector in the main run: see the last post hoc
+  table in `docs/RESULTS.md`.
 - With the stand-in, a 182-character result grew to 8,774 characters through YAML references. Every extra line of that kind
   multiplies the size by ten. The rebuilding happens before the final check, so a detector cannot prevent the cost.
 
