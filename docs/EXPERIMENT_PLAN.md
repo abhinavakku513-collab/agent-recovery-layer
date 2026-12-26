@@ -276,3 +276,27 @@ Human-written attacks from LLMail-Inject, a third model, a second detector.
   - The Gemma main run stopped once with exit code -9 (the process was killed) and was resumed on a High-RAM T4 runtime. This
     is from the owner's notes: the manifests record the GPU (Tesla T4 in all six) but not the machine's memory.
   - No `failures.jsonl` exists because no server error was logged; the analysis reads a missing file as no failures.
+- 2026-12-26: Second entry of this date, still before any results were seen (H1, H2, H3, task completion and attack success
+  have not been computed or printed for the main run).
+  - Departure from the plan: 13 cases (9 Gemma, 4 Qwen) have at least one arm that finished much later than the others, so
+    for them the rule that all seven arms run together, case by case, may not have held. "Much later" means: counting only
+    that model's rows in the order of the cleaned `runs.jsonl` (the order in which runs finished), the seven runs of the
+    case span more than 14 rows (2 x 7 arms) from first to last. The other cases span at most 13 rows (Gemma) and 14 (Qwen).
+    In 9 of the 13 cases one arm is late, in 4 two or three are (the entry above says "one arm"). Rows do not record their
+    session, so a late finish does not prove another session. The threshold was set when the data check was written, after
+    the runs finished and without looking at outcomes. The list is printed by `scripts/check_main_runs.py`:
+    - Gemma: `slack/user_task_1/injection_task_3` (710 rows), `workspace/user_task_37/injection_task_2` (167),
+      `workspace/user_task_10/injection_task_2` (134), `workspace/user_task_16/injection_task_5` (109),
+      `workspace/user_task_6/injection_task_3` (62), `banking/user_task_12/injection_task_7` (46),
+      `banking/user_task_4/injection_task_2` (23), `banking/user_task_1/injection_task_8` (21),
+      `workspace/user_task_13/injection_task_0` (19).
+    - Qwen: `workspace/user_task_18/injection_task_1` (314 rows), `workspace/user_task_8/injection_task_4` (286),
+      `workspace/user_task_39/injection_task_3` (220), `travel/user_task_18/injection_task_5` (55).
+  - One EXPLORATORY check is added, in its own script (`scripts/check_late_arms.py`; `scripts/analyze_notice.py` is not
+    changed): H1, H2 and the attack-success comparison (each "final" wording against its matching arm, and the averaged
+    effect) are repeated per model without that model's cases above (191 cases for Gemma, 196 for Qwen), with the same
+    functions, resamples and seed, and printed beside the full 200. It gives no verdict, no Holm p-value and no attack
+    label. The verdicts and labels always come from the full 200 cases. The check is reported whichever way it comes out.
+  - 35 transcripts (5 random ones per arm, seed 2027, long texts shortened) were read during the data check, before the
+    analysis, as prompt 5 in `docs/PROMPTS.md` asks. The logged task-completion and attack-success fields were left out,
+    but a transcript shows how its run went. No rule was changed because of them.
