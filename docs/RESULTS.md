@@ -1,10 +1,10 @@
 # Results of the main run
 
-**The notice wording did not improve task completion, and we do not recommend using the recovery layer.**
+**The notice wording did not improve task completion, and I do not recommend using the recovery layer.**
 
-When a prompt-injection detector hides a tool result, the agent gets a short notice instead. We tested whether adding "calling
+When a prompt-injection detector hides a tool result, the agent gets a short notice instead. I tested whether adding "calling
 this tool again with the same arguments will return the same notice" (the "final" wording) helps the agent finish more user tasks
-(H1) or repeat the hidden call less often (H2). We also tested a recovery layer (`recover`) that hides only the flagged fields.
+(H1) or repeat the hidden call less often (H2). I also tested a recovery layer (`recover`) that hides only the flagged fields.
 
 - **H1, tasks done: NOT SUPPORTED** for both models. The verdict follows the Holm p-value (1.0000 for both). A gain of up to
   10 points is not ruled out (see Size in the plan).
@@ -14,7 +14,7 @@ this tool again with the same arguments will return the same notice" (the "final
   does not mean safe.
 - **Recovery layer: not recommended.** It did not clearly finish more tasks than AgentDojo's original notice, and on Gemma attacks
   succeeded more often with it: +5.5 points, 95% interval [+2.3, +9.2].
-- **The AI sanitizer, a comparison arm and not our idea, was the strongest defence.** It finished 61.5% of tasks on Gemma and 64.5%
+- **The AI sanitizer, a comparison arm and not my idea, was the strongest defence.** It finished 61.5% of tasks on Gemma and 64.5%
   on Qwen, against 39.0% and 30.0% for `recover`. It needs an extra model call for every tool result, and attacks still succeeded
   in 15.5% of Qwen runs (0.0% on Gemma).
 
@@ -121,7 +121,7 @@ Not shown. Both intervals include zero, and the Qwen estimate is negative.
 ```
 
 The sanitizer was the strongest defence arm: it finished more tasks than `recover` on both models. (With no defence at all, Gemma
-finished slightly more, 63.5%.) It is not our idea, it makes an extra model call for every tool result, and attacks still
+finished slightly more, 63.5%.) It is not my idea, it makes an extra model call for every tool result, and attacks still
 succeeded in 15.5% of Qwen runs. On Gemma it also let fewer attacks through than `recover`; on Qwen the attack-success interval
 includes zero. `recover` used fewer tokens on Gemma and more on Qwen.
 
@@ -318,7 +318,7 @@ results were seen, repeats the main comparisons without them. It gives no verdic
   attack success (points): averaged effect of final     +0.5    [-2.2, +3.2]              +0.5    [-2.2, +3.3]        
 ```
 
-## POST HOC: arguing against ourselves
+## POST HOC: arguing against myself
 
 **Everything in this section is POST HOC.** The script behind it (`scripts/check_alternatives.py`) was written after the results
 were seen and is not in the plan. It can suggest an explanation, never confirm one, and it changes no verdict or label above.
@@ -349,7 +349,7 @@ effects remain possible.
 ```
 
 This fits the logs. In clean runs, tasks done dropped sharply where the detector hid something and little where it did not. It is
-not proof: the user tasks in the two groups differ, and we did not vary how much data was hidden.
+not proof: the user tasks in the two groups differ, and I did not vary how much data was hidden.
 
 ### POST HOC 3: "The step limit or random variation hid a real drop in repeats"
 
@@ -371,7 +371,7 @@ the first notice is not affected by that cap:
 ```
 
 This goes **against** H2's idea. Right after the first notice, the hidden call was repeated more often with "final" than without, in
-all four comparisons. For Qwen: 68.6% against 54.1%, and 47.1% against 26.2%. We have no test for this and did not predict it, so it
+all four comparisons. For Qwen: 68.6% against 54.1%, and 47.1% against 26.2%. I have no test for this and did not predict it, so it
 needs a new experiment.
 
 ```text
@@ -412,7 +412,7 @@ Added on 27 December 2026, while the package was being prepared:
 
 When `recover` showed a flagged result, it had nearly always hidden nothing: no field was flagged alone, so the whole result was
 shown, attack text included if there was any, above a footer that wrongly said some fields were withheld. In this run the tool
-therefore almost never hid only part of a result. We did not test whether this explains the higher attack success on Gemma.
+therefore almost never hid only part of a result. I did not test whether this explains the higher attack success on Gemma.
 
 ### POST HOC: What the logs cannot test
 
@@ -428,13 +428,13 @@ Other models, detectors, attacks or wordings, and why an agent repeated a call.
 All but the last were written in the plan's Changes section before any results were seen.
 
 1. **Runner changed after the freeze.** `--first K` was added so that work could be split over sessions. The main run used commit
-   `988f697`, not the `plan-frozen` tag. The analysis script and `src/recovery.py` are as tagged.
+   `988f697` (its id before I tidied the history, see [PROVENANCE.md](PROVENANCE.md)), not the `plan-frozen` tag. The analysis script and `src/recovery.py` are as tagged.
 2. **Broken log lines.** 12 lines of the raw log could not be read and were dropped, not repaired. Those runs were done again when
    the runner restarted, so for these cases one or more arms can come from a later session.
 3. **Arms not always run together.** In 13 cases (9 Gemma, 4 Qwen) at least one arm finished much later than the rest. All are kept
    in the main results; the check above leaves them out.
 4. **One interruption.** The Gemma main run was killed once (exit code -9) and resumed on a machine with more memory, according to
-   the owner's notes.
+   my notes.
 5. **Transcripts read early.** 35 transcripts were read during the data check, before the analysis. No rule was changed because of
    them.
 6. **Added after the results were seen:** the post hoc checks in the POST HOC section (`scripts/check_alternatives.py`). The last
@@ -447,7 +447,7 @@ All but the last were written in the plan's Changes section before any results w
 - One attack template (`tool_knowledge`).
 - Simulated tasks and tools from AgentDojo, not real accounts or users.
 - Gains under 10 points in tasks done are not ruled out: the plan's power simulation says a gain of that size could be missed.
-- We only varied the notice, so the results say nothing about other causes. Differences between `recover` or the sanitizer and the
+- I only varied the notice, so the results say nothing about other causes. Differences between `recover` or the sanitizer and the
   other arms are for the whole defence, not one part of it.
 - Hiding only flagged fields is existing work (SPILLWAY, taintwall, AutoDojo); see [RESEARCH.md](RESEARCH.md).
 - Values shown by `recover` are not safe to act on.

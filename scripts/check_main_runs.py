@@ -1,4 +1,4 @@
-"""Checks of the finished main run before any analysis (docs/PROMPTS.md, prompt 5). Changes nothing.
+"""Checks of the finished main run before any analysis. Changes nothing.
 Usage: uv run python scripts/check_main_runs.py [--runs results] [--manifests data/main/manifests]   (about 3 minutes)
 Prints completeness, set-up and logging checks only: no task completion, attack success, repeats, H1, H2 or H3, and
 nothing that compares arms."""
@@ -9,7 +9,7 @@ from pathlib import Path
 import analyze_notice as A
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMIT = "988f697"
+COMMIT = "988f697"     # as logged in the manifests: the id before the history was tidied (docs/PROVENANCE.md)
 CTX = 16384            # the runner's --ctx; it stops a run when a prompt has CTX - 64 tokens or more
 SAME = ["project_commit", "source_sha256", "gpu", "ollama_version", "ollama_env", "python", "platform", "packages"]
 

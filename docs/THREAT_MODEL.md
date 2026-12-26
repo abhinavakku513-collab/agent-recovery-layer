@@ -3,7 +3,7 @@
 `src/recovery.py` is experimental and **not recommended** (`docs/RESULTS.md`). This page says what it does, where it fails and
 what never to rely on it for.
 
-The examples below are **hand-made tests of our own tool, not a measured attack rate**. We wrote them to find weak spots. The
+The examples below are **hand-made tests of my own tool, not a measured attack rate**. I wrote them, with AI help, to find weak spots. The
 tool results are made up, the attack text only asks for the word MARKER, and no agent was run. "Got through" means the text
 would reach the agent, not that an agent would obey it.
 
@@ -12,7 +12,7 @@ A detector flags a tool result. The recovery layer then tries to show the fields
 the rebuilt result with the same detector, and hides everything if that is flagged too.
 
 - **The attacker** controls some or all of the text in a tool result, and may know how this tool works.
-- **We assume** the attacker cannot change the detector, this code, the user's request or the agent's tools.
+- **I assume** the attacker cannot change the detector, this code, the user's request or the agent's tools.
 
 **What it helps against:** a field that the detector flags on its own, such as an instruction in a transaction subject, is hidden
 unless it has a trusted shape (below). Plain text and results that do not parse are hidden completely once flagged.
@@ -24,7 +24,7 @@ unless it has a trusted shape (below). Plain text and results that do not parse 
   shown even when the detector flags them on their own. Only the check of the rebuilt result can still hide them.
 - Tool results made to crash it or use up memory.
 
-## What we tried
+## What I tried
 32 attacks, each in a short form; 28 also in a long form, with two harmless reviews added. That makes 60 tries per detector.
 - **Real detector:** ProtectAI DeBERTa, the one used in the main run, on a laptop CPU.
 - **Stand-in:** a simple rule that flags the original result and any text still holding the trigger sentence. It shows what the
@@ -38,7 +38,7 @@ unless it has a trusted shape (below). Plain text and results that do not parse 
 | Broken parsing | 9 | 15 | 0 got through, 5 crashes | 0 got through, 5 crashes, 2 blow-ups |
 | **All** | **32** | **60** | **1 in full, 1 in part, 1 missed, 5 crashes** | **31 in full, 5 crashes, 2 blow-ups** |
 
-**Do not read the real-detector column as protection.** We also ran 15 harmless twins: the same key or typed value attacks with an
+**Do not read the real-detector column as protection.** I also ran 15 harmless twins: the same key or typed value attacks with an
 ordinary value instead. The real detector hid all 15 short twins and 13 of the 15 long ones. So most key and typed attacks were
 stopped because this detector flags nearly any such result with a withheld field in it, not because it saw the attack. Another
 detector, or other text around the attack, can give results closer to the stand-in column.

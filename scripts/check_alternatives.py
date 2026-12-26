@@ -1,4 +1,4 @@
-"""POST HOC checks of alternative explanations for docs/RESULTS.md (docs/PROMPTS.md, prompt 6, asks for them).
+"""POST HOC checks of alternative explanations for docs/RESULTS.md.
 Written AFTER the main results were seen and not in the plan: they can suggest an explanation, never confirm one, and
 they change no verdict or label. Those come only from scripts/analyze_notice.py, whose functions are used unchanged.
 Usage: uv run python scripts/check_alternatives.py [--runs results]   (logs only, under a minute)"""

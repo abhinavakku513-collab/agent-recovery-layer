@@ -1,7 +1,8 @@
 # Research notes (checked 23 December 2026)
 
-Prior-work section re-checked on 23 December 2026: taintwall was cloned and read file by file. Papers were read through a fetch tool;
-how fully each one was read is stated next to it. Read the starred papers yourself before writing anything public.
+Prior-work section re-checked on 23 December 2026: taintwall was cloned and read file by file. An AI tool (Claude Code) did the searching and
+reading for me, and helped write these notes. It read papers through a fetch tool. Next to each source I say how much of it was
+read. Check a paper yourself before you rely on a note here.
 
 ## Ideas ruled out
 | Idea | Why |
@@ -33,7 +34,7 @@ Three questions asked of every source:
 (c) Does it compare that with an AI sanitizer on tasks, retries, attack success and cost?
 
 How each source was read. "Full" means all body text was read. Figures, which are images, were not read anywhere. Papers were
-read through a fetch tool, mostly from arXiv HTML, so quotes from them are short. Numbers quoted below are the papers' own, not ours.
+read through a fetch tool, mostly from arXiv HTML, so quotes from them are short. Numbers quoted below are the papers' own, not mine.
 
 ### Starred sources
 - * **taintwall**, github.com/Funkevi/taintwall (commit 3896bef, 21 Dec 2026). **Read in full**: cloned, every text file read.
@@ -58,7 +59,7 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
   - **Section 5.3** (security-utility trade-off): the detector lowered benign utility for all three models (e.g. Claude Sonnet 4.6:
     84.4% to 34.4%). It contains no text on notice wording, retries or loops. **Section 5.7** (cost): median duration and tool-call
     counts only; tokens "not reported because the benchmark traces do not contain provider usage fields". It does not answer
-    our question either.
+    my question either.
 - * **LeanGuard** (Sankar et al., 2 Nov 2026, v1), arxiv.org/abs/2611.02332. HTML read in full, including appendices A-H.
   - (a) **No.** It checks proposed tool CALLS in Lean 4. Tool outputs are not hidden (Section 2.2; Appendix A). It compares a bare denial with
     feedback (failed rules plus a hint) for blocked calls (Section 2.5, Section 3 RQ3). Appendix H: the same call repeated after 30% of bare
@@ -153,7 +154,7 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
 - Wording of denials for blocked CALLS changes agent behaviour and repeats (LeanGuard, Refusal Loop, Denial to Detour, ToolSafe).
 - Comparing span or sentence removal with whole-output blocking (SPILLWAY, AgentSentry) and with an LLM sanitizer (AutoDojo), on utility and attack success.
 
-## What still looks open (to our knowledge)
+## What still looks open (to my knowledge)
 1. With a detector fixed, varying the notice that replaces a withheld tool RESULT. No source found does this. taintwall has the
    switch but never compares; agent-guard changes wording for a different kind of blocked message, without a benchmark.
 2. Measuring futile retries (the identical call after a notice) for withheld results. No source found measures this.
@@ -171,7 +172,7 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
 notice, mostly plain web pages. Share of fields kept: workspace 96%, banking 96%, Slack 53%, travel 49%. No attack text left visible.
 Real detectors miss attacks and raise false alarms, so real numbers will be worse.
 
-**Claim to test, not yet a result:** "To our knowledge, prior work studies how agents react to the wording of denials for blocked
-tool calls, and compares span-level removal and LLM sanitizers for flagged tool output on utility and attack success. We hold a
+**Claim to test, not yet a result:** "To my knowledge, prior work studies how agents react to the wording of denials for blocked
+tool calls, and compares span-level removal and LLM sanitizers for flagged tool output on utility and attack success. I hold a
 prompt-injection detector fixed, vary the notice that replaces a flagged tool result, and measure task completion, futile retries,
 attack success and cost together on small open models." Cite SPILLWAY, taintwall, AutoDojo and LeanGuard next to it.

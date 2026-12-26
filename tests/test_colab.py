@@ -58,7 +58,7 @@ def test_case_check_cell_on_an_unzipped_build(tmp_path):
     print(r.stdout)
     assert "main cases: 200 | overlap with pilot cases: 0" in r.stdout
     assert "trial cases: 20 | all are pilot cases: True" in r.stdout
-    # until the main arms exist in the runner (docs/PROMPTS.md, prompt 2) the cell must stop with this message
+    # until the main arms exist in the runner the cell must stop with this message
     assert r.returncode == 0 or "are not in src/ipi_pilot.py yet" in r.stderr, r.stderr[-2000:]
 
 def _guard():

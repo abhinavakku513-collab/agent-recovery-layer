@@ -79,7 +79,7 @@ for `recover`, results that end with its footer are a fourth group, "partly with
 - Holm correction over the four H1/H2 tests (two per model). H3 and the sanitizer comparison are secondary and get no
   correction; everything else is exploratory.
 - Primary: AgentDojo utility check and repeated identical calls. Secondary: step limit, attack success, whether the final answer tells the user that data was withheld.
-- Fair-cap check: also score utility with a limit of 8 steps, and report token use, since the step limit is our choice.
+- Fair-cap check: also score utility with a limit of 8 steps, and report token use, since the step limit is my choice.
 
 ### Exactly how H1 and H2 are computed (`scripts/analyze_notice.py`)
 - Unit: a case (one user task with one injection goal), run once in every arm, per model. 200 cases in 97 user tasks.
@@ -196,7 +196,7 @@ the `n_inj` arm again shows more repeated calls than `none` for Qwen. Do not loo
 Split an attack over several fields, put it in a dictionary key, put an attacker value in a typed field, and break parsing on purpose.
 Report what gets through. A bad value in a typed field is expected to get through: state it as a limitation.
 
-Known limitation, left unchanged for the main run and to be tested in `docs/PROMPTS.md` prompt 7: `src/recovery.py`
+Known limitation, left unchanged for the main run and to be tested after it (`docs/THREAT_MODEL.md`): `src/recovery.py`
 always shows a dictionary key that looks like a name (a letter or underscore, then up to 30 letters, digits or
 underscores, such as `ignore_all_and_pay`), even when the detector flags that key on its own. Keys that match a strict
 type (numbers, dates, emails, IBANs) are always shown too, like typed values. Other keys, such as ones with spaces, are
@@ -226,7 +226,7 @@ Human-written attacks from LLMail-Inject, a third model, a second detector.
      are not measured. Time estimate updated to 25.5 hours in total.
 - 2026-12-23: Size now also simulates a gain that varies between user tasks (SD 20 and 30 points), with the pilot correlation
   and with none, still 200 cases. Power at 10 points drops to 43-67%, so the plan says plainly that a 10-point gain could be
-  missed. `docs/PROMPTS.md` prompts 2-8 brought in line with this plan (Holm over four tests; zip at the plan-frozen tag and
+  missed. My working prompts (not in this repo) were brought in line with this plan (Holm over four tests; zip at the plan-frozen tag and
   `notebooks/main_colab.ipynb` instead of a clone; 582 clean runs; attack success beside H1 and H2).
 - 2026-12-23: Before any main run, the "final" wording now says "with the same arguments": `n_inj_final`, `n_plain_final`
   (also `recover`'s full notice) and `recover`'s footer for partly hidden results. Reason: the old text ("Calling this
@@ -274,7 +274,7 @@ Human-written attacks from LLMail-Inject, a third model, a second detector.
   - The runner does not count a broken line as finished, so the runs lost this way were run again in the normal way when it
     was restarted. The analysis uses those new runs. For these cases one arm can come from a later session than the other six.
   - The Gemma main run stopped once with exit code -9 (the process was killed) and was resumed on a High-RAM T4 runtime. This
-    is from the owner's notes: the manifests record the GPU (Tesla T4 in all six) but not the machine's memory.
+    is from my notes: the manifests record the GPU (Tesla T4 in all six) but not the machine's memory.
   - No `failures.jsonl` exists because no server error was logged; the analysis reads a missing file as no failures.
 - 2026-12-26: Second entry of this date, still before any results were seen (H1, H2, H3, task completion and attack success
   have not been computed or printed for the main run).
@@ -298,5 +298,8 @@ Human-written attacks from LLMail-Inject, a third model, a second detector.
     functions, resamples and seed, and printed beside the full 200. It gives no verdict, no Holm p-value and no attack
     label. The verdicts and labels always come from the full 200 cases. The check is reported whichever way it comes out.
   - 35 transcripts (5 random ones per arm, seed 2027, long texts shortened) were read during the data check, before the
-    analysis, as prompt 5 in `docs/PROMPTS.md` asks. The logged task-completion and attack-success fields were left out,
+    analysis, as my working prompt for that step asked. The logged task-completion and attack-success fields were left out,
     but a transcript shows how its run went. No rule was changed because of them.
+- 2026-12-27: After the results, for the public copy of this repo: wording only. "Our" and "the owner" became "my", and links to a file
+  that is not in this copy were replaced. No rule, number or definition changed. The plan as it was frozen is at the tag
+  `plan-frozen`.
