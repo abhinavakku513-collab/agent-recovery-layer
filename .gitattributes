@@ -1,0 +1,2 @@
+# Checksummed files: git must not change their line endings
+data/main/** -text

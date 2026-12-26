@@ -265,3 +265,14 @@ Human-written attacks from LLMail-Inject, a third model, a second detector.
   a model digest, or for main and clean runs the commit, differs from an earlier session; stops when the runner fails; and
   has a trial check cell that prints the three stop-or-go checks from the trial logs only (no task completion, attack success
   or hypothesis tests). The zip is therefore built from this commit, not from the tag.
+- 2026-12-26: After the main and clean runs finished and before any results were seen (no task completion, attack success,
+  H1, H2 or H3 had been computed or printed), the handling of the raw files was decided. Analysis rules are unchanged.
+  - 12 lines of the raw `runs.jsonl` are broken fragments that do not parse. They are dropped, not repaired:
+    `scripts/clean_main_runs.py` writes the cleaned copy to `results/` and stops unless it drops exactly 12 lines and leaves
+    2,800 different attacked runs. The raw files are kept unchanged in `data/main/` (as `.jsonl.gz`, checksums in
+    `SHA256SUMS`; raw `runs.jsonl` is `f75e9943b3f218d2e82fb872ba1025911b350d661beeba15239ad7a0b19de220`).
+  - The runner does not count a broken line as finished, so the runs lost this way were run again in the normal way when it
+    was restarted. The analysis uses those new runs. For these cases one arm can come from a later session than the other six.
+  - The Gemma main run stopped once with exit code -9 (the process was killed) and was resumed on a High-RAM T4 runtime. This
+    is from the owner's notes: the manifests record the GPU (Tesla T4 in all six) but not the machine's memory.
+  - No `failures.jsonl` exists because no server error was logged; the analysis reads a missing file as no failures.

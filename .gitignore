@@ -6,3 +6,5 @@ test_results/
 test_verdict/
 *.zip
 dist/
+# Raw main-run files: committed as .jsonl.gz, unpacked copies stay local
+data/main/*.jsonl
