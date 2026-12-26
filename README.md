@@ -111,3 +111,7 @@ AI tools (Claude Code) helped me plan the study and write the code, the tests an
 They are marked as AI labels. Tasks finished and attack success come from AgentDojo's own checks, not from an AI judge. All the data is
 synthetic AgentDojo data. No real accounts were involved. I tidied the git history before publishing:
 [docs/PROVENANCE.md](docs/PROVENANCE.md).
+
+## Licence
+MIT, see [LICENSE](LICENSE). Some files include text from AgentDojo, which has its own MIT licence. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
