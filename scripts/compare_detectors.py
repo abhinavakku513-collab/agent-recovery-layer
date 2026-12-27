@@ -11,6 +11,9 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import replay_fixes as F
 
 NEW_MODEL, NEW_REVISION = "leolee99/PIGuard", "dd78b24e330193a22d2293ac66922dd4f982f563"
+RULE = """RULE, written and committed before PIGuard was run on any text here:
+\"PIGuard is worth a new agent run only if, counting each different text once, it flags fewer harmless texts AND misses no more attack texts than the old detector."
+"""
 _new = None
 
 def windows(text):
@@ -77,7 +80,7 @@ def main():
             notes.append(f"  {name}: [withheld] alone scores {alone and S.known[R.HIDDEN]:.4f} (flagged above 0.5)")
     head = ["detector", "harmless flagged", "attack missed", "partly shown", "of these harmless", "partly shown with attack text",
             "attack text shown in all"]
-    o = ["EXPLORATORY, NOT PART OF THE STUDY. Reuses the study's data, on which these changes were based. No agent runs.",
+    o = [RULE, "EXPLORATORY, NOT PART OF THE STUDY. Reuses the study's data, on which these changes were based. No agent runs.",
          "old = ProtectAI DeBERTa v2 (the study's detector)" + (f"; new = PIGuard ({NEW_MODEL})" if a.new else "")
          + "; step 1 = our own [withheld] markers are left out of the rescan. All rows include the three later fixes."]
     o += A.table("EXPLORATORY", f"different saved texts, all arms and the runs with no attack ({len(texts)} texts)", head, distinct)
