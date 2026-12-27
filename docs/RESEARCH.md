@@ -1,6 +1,6 @@
 # Research notes (checked 23 December 2026)
 
-Prior-work section re-checked on 23 December 2026: taintwall was cloned and read file by file. An AI tool (Claude Code) did the searching and
+Prior-work section re-checked on 23 December 2026: taintwall was cloned and read file by file. An AI tool did the searching and
 reading for me, and helped write these notes. It read papers through a fetch tool. Next to each source I say how much of it was
 read. Check a paper yourself before you rely on a note here.
 
@@ -126,7 +126,7 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
     a session replay is reported. The README was only part-read.
   - **CompFly** blog (compfly.ai/resources/blog/agentdojo, 21 Sep 2026). The whole response is replaced by a policy message on AgentDojo with gpt-4o-mini.
     It says span-level removal is "a different design point" that it "does not cover".
-  - **agent-guard**, PR #365. It changes notice wording with the verdict fixed, but for blocked Claude Code messages, not tool results;
+  - **agent-guard**, PR #365. It changes notice wording with the verdict fixed, but for blocked messages in an AI coding tool, not tool results;
     two-turn manual test only.
   - **openhuman** issue #6710. A detector blocked tool results and the thread could not recover. A bug report.
   - **Promptise** guardrails docs: only ~70% read verbatim, and the "Scanning tool results" section was not read, so its

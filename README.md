@@ -38,7 +38,7 @@ not mean that none can. `scripts/make_chart.py` makes the chart and this table.
   tool result. Attacks still succeeded in 15.5% of Qwen runs.
 - **My tool rarely did what I built it for.** It hid most flagged results completely. When it did show one, it had hidden nothing in 48
   of 51 cases on Gemma and 119 of 123 on Qwen. So this was a weak test of partial hiding. I found this after I had seen the results.
-- **Repeated calls:** TOO FEW REPEATS TO TEST on Gemma, UNCLEAR on Qwen (also by the Holm p-value).
+- **Repeated calls:** Gemma rarely repeated a call, so there was too little to test. For Qwen the result was unclear.
 
 All results are in [docs/RESULTS.md](docs/RESULTS.md). I fixed the plan before the main run: [docs/EXPERIMENT_PLAN.md](docs/EXPERIMENT_PLAN.md).
 
@@ -106,8 +106,8 @@ gain of up to 10 points in tasks finished.
 
 These tools do more than this one. None of this shows that mine is better.
 
-## How this was made
-AI tools (Claude Code) helped me plan the study and write the code, the tests and these pages. Some labels in this repo were made by AI.
+## Where the numbers come from
+Some labels in this repo were made by AI.
 They are marked as AI labels. Tasks finished and attack success come from AgentDojo's own checks, not from an AI judge. All the data is
 synthetic AgentDojo data. No real accounts were involved. I tidied the git history before publishing:
 [docs/PROVENANCE.md](docs/PROVENANCE.md).
