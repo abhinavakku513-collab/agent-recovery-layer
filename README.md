@@ -2,8 +2,8 @@
 
 > **Experimental. I do not recommend using this tool.** I keep it here as the record of a small study.
 
-> **Branch `fixes`.** The package on this branch has three fixes that I made after the study. **They were not part of the study.** All
-> results below are for the version without them, which is still in `src/recovery.py`. [What the fixes do](#fixes-made-after-the-study-this-branch-only).
+> **Branch `improve`.** The package on this branch has three fixes and one change to the rescan that I made after the study. **They were
+> not part of the study.** All results below are for the version without them, which is still in `src/recovery.py`. [What the fixes do](#fixes-made-after-the-study-this-branch-only).
 
 **The question.** AI agents read the results of their tools. Attackers can hide instructions in those results. This is called prompt
 injection. A detector can hide a suspicious result and leave a short notice in its place. But then agents finish fewer tasks. I
@@ -115,12 +115,28 @@ The plan, the data and the reported results are unchanged. I still do not recomm
 - **Not saved:** the original text of the other 171 flagged results. I could not replay them. The logs show that 162 were already
   hidden. The other 9 were shown with nothing withheld, 3 of them with attack text. Fix 2 hides that kind.
 
-**Not fixed: the `[withheld]` marker sets off the detector.** The marker alone scores 0.9955 (flagged above 0.5). I took 60 harmless
+**The `[withheld]` marker sets off the detector.** The marker alone scores 0.9955 (flagged above 0.5). I took 60 harmless
 results that were not flagged and replaced one text value with the marker: 33 were then flagged. With all text values replaced, all 60
 were. So the check of the rebuilt result often reacts to the marker. Other words I tried also set it off, "n/a" least often (8 and 51
-of 60). I changed nothing for this.
+of 60). The next section is about this.
 
 Full output: [docs/fixes_replay.txt](docs/fixes_replay.txt). To run it again: `uv run --extra detector python scripts/replay_fixes.py`.
+
+## Exploratory: leaving our markers out of the rescan
+**This was not part of the study, and it is exploratory.** It reuses the study's data, and that data gave me the idea. So it can suggest
+something but not confirm it. No agent has run with this change.
+
+When `recover()` checks the rebuilt result, it now leaves out its own `[withheld]` markers. It still checks everything else that is shown,
+keys included. If an attacker writes `[withheld]` into a result, that text is checked too. What the agent sees is written as before.
+Unlike the three fixes, this change shows **more**. `tests/test_rescan.py` tests it.
+
+**Replay with the study's detector** ([docs/detector_comparison.txt](docs/detector_comparison.txt), from `scripts/compare_detectors.py`):
+- **More is shown in part:** 213 of the 1,450 flagged `recover` results, up from 7. This comes from few texts: 12 different ones, up from 5.
+- **No attack text** was in those partly shown results, with or without the change.
+- **The detector itself is no better.** It still flags 910 of 1,861 harmless results and misses 269 of 809 with an attack.
+
+**Missing data.** The logs kept only a fingerprint of 363 of the 1,171 different original texts. The detector had flagged 344 of them,
+and 137 held an attack. So these counts make it look worse at finding attacks than it was. The replay cannot say what agents would do.
 
 ## Related work
 **Hiding only part of a tool result is not my idea.** The table is from a check on 23 December 2026. An AI tool did the reading.

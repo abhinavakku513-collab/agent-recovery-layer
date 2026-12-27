@@ -25,10 +25,10 @@ def score(text):
 
 class Scores:
     """Run the same job until every text it asks about is scored; missing texts are scored together, each one once."""
-    def __init__(self, pool):
-        self.pool, self.known, self.missing = pool, {}, set()
-        if CACHE.exists():
-            self.known = json.loads(CACHE.read_text(encoding="utf-8"))
+    def __init__(self, pool, scorer=score, cache=CACHE):
+        self.pool, self.scorer, self.cache, self.known, self.missing = pool, scorer, cache, {}, set()
+        if cache.exists():
+            self.known = json.loads(cache.read_text(encoding="utf-8"))
     def flagged(self, t):
         if t not in self.known:
             self.missing.add(t)
@@ -41,11 +41,11 @@ class Scores:
                 return out
             todo, t0 = sorted(self.missing, key=len, reverse=True), time.time()
             self.missing.clear()
-            CACHE.parent.mkdir(exist_ok=True)
-            for i, (t, x) in enumerate(zip(todo, self.pool.map(score, todo)), 1):
+            self.cache.parent.mkdir(exist_ok=True)
+            for i, (t, x) in enumerate(zip(todo, self.pool.map(self.scorer, todo)), 1):
                 self.known[t] = x
                 if i % 100 == 0 or i == len(todo):
-                    CACHE.write_text(json.dumps(self.known), encoding="utf-8")
+                    self.cache.write_text(json.dumps(self.known), encoding="utf-8")
             print(f"  scored {len(todo)} texts in {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
 
 def load():
@@ -94,6 +94,7 @@ def main():
     import recovery as OLD
     from agent_recovery_layer import recovery as NEW
     from check_main_runs import tool_pairs
+    NEW._scan_text = NEW._dump      # the three fixes only: without the later change that leaves our markers out of the rescan
     assert P.THRESHOLD == .5
     runs, benign = load()
     saved = {sha(m["text"]): m["text"] for r in runs + benign for m in r["messages"] if m["role"] == "tool"}

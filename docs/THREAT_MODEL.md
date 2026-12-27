@@ -4,7 +4,7 @@
 what never to rely on it for.
 
 **On this branch the package (`src/agent_recovery_layer/`) has three fixes made after the study:** 1, 5 and the size limits from 2 in
-"Possible fixes" below. This page still describes `src/recovery.py`, the version in the study, and its counts are for that version.
+"Possible fixes" below. On the branch `improve` it also has 6, which shows more and is only explored, not confirmed. This page still describes `src/recovery.py`, the version in the study, and its counts are for that version.
 
 The examples below are **hand-made tests of my own tool, not a measured attack rate**. I wrote them, with AI help, to find weak spots. The
 tool results are made up, the attack text only asks for the word MARKER, and no agent was run. "Got through" means the text

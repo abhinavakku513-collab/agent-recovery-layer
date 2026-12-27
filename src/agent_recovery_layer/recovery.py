@@ -11,7 +11,8 @@ must never be treated as approved payment or message targets.
 This is NOT the code of the study: that is src/recovery.py. Three fixes were added after it, and each one hides the whole result:
   1. any error, from this code or from the detector
   2. the detector flags the result as a whole but no single field
-  3. the result, or what would be shown of it, is longer than MAX_CHARS"""
+  3. the result, or what would be shown of it, is longer than MAX_CHARS
+One more change shows more, not less: the rescan leaves out our own [withheld] markers, because they can set off the detector."""
 import ast
 import io
 import logging
@@ -73,23 +74,41 @@ def _within_limit(v):
         if left < 0 or len(todo) > MAX_CHARS:
             raise TooLong
 
+class _Marker:
+    """Stands for hidden data. An object, not a string: the same words written by an attacker must still be scanned."""
+    def __init__(self, text):
+        self.text = text
+
+class _ShownDumper(yaml.SafeDumper):
+    pass
+
+class _ScanDumper(yaml.SafeDumper):
+    pass
+
+_ShownDumper.add_representer(_Marker, lambda d, m: d.represent_str(m.text))
+_ScanDumper.add_representer(_Marker, lambda d, m: d.represent_scalar("tag:yaml.org,2002:null", ""))      # written as nothing
+
 def _map(v, keep, count):
-    """Rebuild v, hiding every key or value for which keep() is false."""
+    """Rebuild v, with a _Marker for every key or value for which keep() is false."""
     if isinstance(v, dict):
         out = {}
         for i, (k, x) in enumerate(v.items()):
-            out[k if keep(k, True) else f"[withheld key {i + 1}]"] = _map(x, keep, count)
+            out[k if keep(k, True) else _Marker(f"[withheld key {i + 1}]")] = _map(x, keep, count)
         return out
     if isinstance(v, (list, tuple)):
         return [_map(x, keep, count) for x in v]
     ok = keep(v, False)
     count[0 if ok else 1] += 1
-    return v if ok else HIDDEN
+    return v if ok else _Marker(HIDDEN)
 
-def _dump(v):
+def _dump(v, dumper=_ShownDumper):
     out = _Limited()
-    yaml.safe_dump(v, out, sort_keys=False, allow_unicode=True)
+    yaml.dump(v, out, dumper, sort_keys=False, allow_unicode=True)
     return out.getvalue()
+
+def _scan_text(v):
+    """What the rescan checks: everything that is shown, keys included, but not our own markers."""
+    return _dump(v, _ScanDumper)
 
 def _typed(v, is_key):
     return is_typed(v) or (is_key and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,30}", str(v)) is not None)
@@ -120,9 +139,9 @@ def _recover(text, flagged):
                 if not ok:
                     hidden.append(is_key)
                 return ok
-            out = _dump(_map(v, check, count))
+            rebuilt = _map(v, check, count)
             if not hidden:      # flagged as a whole, but no key or value on its own: nothing says which part is bad
                 break
-            if count[0] and not flagged(out):      # the rescan catches an attack split over several fields
-                return out + FOOTER, mode, *count
+            if count[0] and not flagged(_scan_text(rebuilt)):      # catches an attack split over several fields
+                return _dump(rebuilt) + FOOTER, mode, *count
     return NOTICE, "notice", 0, 1
