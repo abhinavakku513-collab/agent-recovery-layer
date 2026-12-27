@@ -92,6 +92,34 @@ rest of the code took a median of 3.7 to 5.8 ms and at most 83 ms on my Windows 
 **The study was small.** I used two small models, one detector, one attack template and simulated tasks (AgentDojo). I cannot rule out a
 gain of up to 10 points in tasks finished.
 
+## Follow-up work
+Done after the study, on two other branches. It changes no result above, and **no agents were run**, so none of it shows that agents finish more
+tasks or are safer.
+
+**Branch [`fixes`](../../tree/fixes): three fixes to the package, not tested with agents.** The recovery layer now hides the whole result:
+1. when any error happens, in its own code or in the detector;
+2. when the detector flags the result as a whole but no single field;
+3. when the input or the output is longer than 100,000 characters.
+
+**Branch [`improve`](../../tree/improve): a check of another detector, [PIGuard](https://huggingface.co/leolee99/PIGuard).** It also leaves the
+tool's own `[withheld]` markers out of the second scan. I ran PIGuard on the study's saved tool results. My rule, written before: PIGuard is worth a
+new agent run only if, counting each different text once, it flags fewer harmless texts and misses no more attacks than the old detector.
+
+| Texts counted | Harmless flagged, old | Harmless flagged, PIGuard | Attacks missed, old | Attacks missed, PIGuard | Rule |
+| --- | --- | --- | --- | --- | --- |
+| Saved only (807) | 126 of 551 | 143 of 551 | 166 of 256 | 6 of 256 | **Not met** |
+| Saved and rebuilt (1,014) | 219 of 644 | 170 of 644 | 166 of 370 | 7 of 370 | **Met** |
+| All (1,170), worst case for PIGuard | at least 337 | at most 303 | at least 166 | at most 30 | **Met** |
+
+- **The rule did not say which texts to count**, so the answer depends on that choice. The logs lost mostly texts that the old detector had flagged.
+  "Rebuilt" texts were made again and match the logged SHA-256. The worst case assumes PIGuard is wrong on every text that is still missing.
+- **All attacks used one template**, so PIGuard may miss others.
+- I drafted a plan for a new agent run and decided not to run it now. The branch says why.
+
+**Sanitizing only the flagged results is not a new idea.** [CausalArmor](https://arxiv.org/abs/2602.07918),
+[AgentSentry](https://arxiv.org/abs/2602.22724) and [Tool Result Parsing](https://arxiv.org/abs/2601.04795) clean content only after a check raises an
+alarm. [PromptArmor](https://arxiv.org/abs/2507.15219) removes text only when it finds an injection, but its model reads every result.
+
 ## Related work
 **Hiding only part of a tool result is not my idea.** The table is from a check on 23 December 2026. An AI tool did the reading.
 [docs/RESEARCH.md](docs/RESEARCH.md) says how much of each source it read.
