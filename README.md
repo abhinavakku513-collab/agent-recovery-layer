@@ -155,8 +155,8 @@ I wrote this rule and committed it before I ran PIGuard:
 - **Time.** Both took a median of 0.26 seconds per call on my laptop's CPU.
 
 **What this does not show.** All attacks here use one template, so PIGuard may miss others. More data shown does not mean more tasks
-finished: only a new agent run can test that. I still do not recommend the tool. A draft plan for such a run, not frozen and not run, is in
-[docs/NEXT_PLAN_DRAFT.md](docs/NEXT_PLAN_DRAFT.md).
+finished: only a new agent run can test that. I still do not recommend the tool. I drafted a plan for
+one and decided not to run it now: [docs/NEXT_PLAN_DRAFT.md](docs/NEXT_PLAN_DRAFT.md) (draft, not frozen, not run) says why.
 
 Full output: [docs/detector_comparison.txt](docs/detector_comparison.txt) and [docs/rebuilt_texts.txt](docs/rebuilt_texts.txt), from
 `scripts/compare_detectors.py --new` and `scripts/rebuild_texts.py`.

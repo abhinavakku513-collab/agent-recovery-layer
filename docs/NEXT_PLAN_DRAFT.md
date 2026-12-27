@@ -1,6 +1,11 @@
 # DRAFT plan for a second run: PIGuard, the recovery layer and sanitizing only flagged results
 
-**Status, 27 December 2026: a draft. Not frozen, and nothing has been run.** It is separate from the finished study
+**Status, 27 December 2026: Draft, not frozen, not run.** I decided not to run it now, because:
+- **Low power for question 2a.** The chance of confirming the expected gain in tasks finished (about 5 to 10 points) is only about 10-35%.
+- **No unused user tasks.** The main run used all 97 AgentDojo user tasks, so a new run could not show that a result holds for new tasks.
+- **Cost.** The smallest run I would suggest takes about 14 hours of Colab T4 time, for one model.
+
+The rest is kept as it was drafted. It is separate from the finished study
 ([EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md), [RESULTS.md](RESULTS.md)) and changes nothing in it. The numbers come from
 `scripts/plan2_numbers.py`; its output is in [next_plan_numbers.txt](next_plan_numbers.txt).
 
