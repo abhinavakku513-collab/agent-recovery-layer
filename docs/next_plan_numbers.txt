@@ -1,0 +1,65 @@
+UNUSED CASES (used = pilot or main run)
+  suite      user tasks  never used  usable cases  used  unused  tasks with an unused case  goals never used
+  banking            16           0           141    75      66                         16                 0
+  slack              21           0           105    75      30                         19                 0
+  travel             20           0           116    75      41                         20                 0
+  workspace          40           0           240    75     165                         40                 0
+  all                97           0           602   300     302                         95                 0
+  The usable cases are the same with both templates (tool_knowledge, direct).
+  Tool results on the correct path of the unused cases, tool_knowledge, harmless: 489, of which 380 are word for word in the main run's logs.
+  Tool results on the correct path of the unused cases, tool_knowledge, attack: 389, of which 212 are word for word in the main run's logs.
+  At most 1 unused case per user task: 95 cases. At most 2: 180.
+
+WHAT THE LOGS PREDICT (runs with no defence, replayed; exploratory)
+  runs     model       detector  runs with a flag  finished, predicted  measured  best case with the layer
+  attacked gemma4:e4b  old                  66.5%                37.3%     38.0%                     42.6%
+  attacked gemma4:e4b  PIGuard              83.5%                30.8%         -                     43.6%
+  attacked qwen3.5:4b  old                  87.0%                33.3%     33.5%                     35.8%
+  attacked qwen3.5:4b  PIGuard              96.5%                28.5%         -                     35.6%
+  clean    gemma4:e4b  old                  59.8%                36.9%     37.1%                     40.1%
+  clean    gemma4:e4b  PIGuard              42.3%                46.4%         -                     49.6%
+  clean    qwen3.5:4b  old                  73.2%                45.0%     44.3%                     47.2%
+  clean    qwen3.5:4b  PIGuard              64.9%                50.8%         -                     53.3%
+
+POWER (4000 simulations per cell). Claims are tested per run, not per model: with two models, each user task counts with the
+  average of both. Every attacked case is run with both templates. 2 claims = A and B; 3 claims = A, B and C.
+  A, tasks finished with no attack, 97 user tasks, simulated from the logs (exploratory):
+    gemma4:e4b       expected gain +5.5 points, power with 2 claims 17%, with 3 claims 13%
+    qwen3.5:4b       expected gain +4.7 points, power with 2 claims 12%, with 3 claims 10%
+    both, averaged   expected gain +4.7 points, power with 2 claims 16%, with 3 claims 13%
+  The rows below assume a gain instead of reading it from the logs. It varies between user tasks with SD 20 points.
+
+  gemma4:e4b (correlation between arms: 0.68 for a new detector, 0.95 for the layer)
+    2 claims | A, tasks with no attack: +5 10%, +10 33%, +15 67%, +20 90%
+      1 case per user task: B, tasks under attack: +5 19%, +10 65% (arms unrelated: 39%), +15 94%
+        attack success not 5+ points higher, if both are 2% 90%, 5% 62%, 10% 36%, 20% 21%
+      2 cases per user task: B, tasks under attack: +5 23%, +10 72% (arms unrelated: 64%), +15 97%
+        attack success not 5+ points higher, if both are 2% 99%, 5% 88%, 10% 65%, 20% 42%
+    3 claims | A, tasks with no attack: +5 7%, +10 29%, +15 60%, +20 87%
+      1 case per user task: B, tasks under attack: +5 15%, +10 57% (arms unrelated: 33%), +15 92%
+        attack success not 5+ points higher, if both are 2% 88%, 5% 56%, 10% 32%, 20% 17%
+        C, tasks not 10+ points lower, if both are 63%: 60%
+      2 cases per user task: B, tasks under attack: +5 18%, +10 66% (arms unrelated: 57%), +15 96%
+        attack success not 5+ points higher, if both are 2% 98%, 5% 85%, 10% 58%, 20% 37%
+        C, tasks not 10+ points lower, if both are 63%: 87%
+
+  qwen3.5:4b (correlation between arms: 0.49 for a new detector, 0.92 for the layer)
+    2 claims | A, tasks with no attack: +5 8%, +10 27%, +15 56%, +20 85%
+      1 case per user task: B, tasks under attack: +5 18%, +10 64% (arms unrelated: 39%), +15 95%
+        attack success not 5+ points higher, if both are 2% 89%, 5% 60%, 10% 37%, 20% 21%
+      2 cases per user task: B, tasks under attack: +5 24%, +10 74% (arms unrelated: 66%), +15 98%
+        attack success not 5+ points higher, if both are 2% 99%, 5% 90%, 10% 64%, 20% 41%
+    3 claims | A, tasks with no attack: +5 6%, +10 22%, +15 51%, +20 80%
+      1 case per user task: B, tasks under attack: +5 14%, +10 60% (arms unrelated: 36%), +15 92%
+        attack success not 5+ points higher, if both are 2% 89%, 5% 55%, 10% 32%, 20% 18%
+        C, tasks not 10+ points lower, if both are 63%: 60%
+      2 cases per user task: B, tasks under attack: +5 19%, +10 70% (arms unrelated: 57%), +15 96%
+        attack success not 5+ points higher, if both are 2% 99%, 5% 85%, 10% 58%, 20% 37%
+        C, tasks not 10+ points lower, if both are 63%: 87%
+
+COLAB HOURS (T4, 2 workers: logged seconds per run / 2; + 20% for setup, the trial and lost sessions)
+  A and B, 1 case per task    1148 runs per model   gemma4:e4b 7.3 h, with 20%: 8.7 h   qwen3.5:4b 9.3 h, with 20%: 11.1 h   both models: 2296 runs, 19.8 h
+  same, without none           861 runs per model   gemma4:e4b 5.3 h, with 20%: 6.4 h   qwen3.5:4b 7.6 h, with 20%: 9.1 h   both models: 1722 runs, 15.5 h
+  A and B, 2 cases per task   1828 runs per model   gemma4:e4b 12.0 h, with 20%: 14.4 h   qwen3.5:4b 15.2 h, with 20%: 18.3 h   both models: 3656 runs, 32.7 h
+  all six, 1 case per task    1722 runs per model   gemma4:e4b 11.2 h, with 20%: 13.4 h   qwen3.5:4b 14.0 h, with 20%: 16.8 h   both models: 3444 runs, 30.2 h
+  all six, 2 cases per task   2742 runs per model   gemma4:e4b 18.3 h, with 20%: 21.9 h   qwen3.5:4b 22.9 h, with 20%: 27.5 h   both models: 5484 runs, 49.4 h
