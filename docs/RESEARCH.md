@@ -155,7 +155,7 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
 - Comparing span or sentence removal with whole-output blocking (SPILLWAY, AgentSentry) and with an LLM sanitizer (AutoDojo), on utility and attack success.
 
 ## What still looks open (to my knowledge)
-1. With a detector fixed, varying the notice that replaces a withheld tool RESULT. No source found does this. taintwall has the
+1. With a detector fixed, varying the notice that replaces a withheld tool RESULT. I found no study that compared that notice, but my search was limited. taintwall has the
    switch but never compares; agent-guard changes wording for a different kind of blocked message, without a benchmark.
 2. Measuring futile retries (the identical call after a notice) for withheld results. No source found measures this.
 3. One comparison of notice, better notice, field-level recovery and an LLM sanitizer that reports task completion, retries,
@@ -163,7 +163,7 @@ read through a fetch tool, mostly from arXiv HTML, so quotes from them are short
 
 ## Verdicts (23 December 2026)
 - **Study: partly covered.** Question 2 (field-level vs whole-output vs LLM sanitizer) is largely done by SPILLWAY, AutoDojo
-  and AgentSentry, except for retries and cost together. Question 1 (notice wording for withheld results, with retries) is still open.
+  and AgentSentry, except for retries and cost together. Question 1 (notice wording for withheld results, with retries): I found no study that compared that notice, but my search was limited.
 - **Tool: covered.** Every mechanism in `src/recovery.py` has public precedent (taintwall, SPILLWAY, Ficus, Everflow). Any value is
   in packaging and in the measured evidence, not in the method.
 
