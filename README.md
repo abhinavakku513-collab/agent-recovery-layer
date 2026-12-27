@@ -130,13 +130,35 @@ When `recover()` checks the rebuilt result, it now leaves out its own `[withheld
 keys included. If an attacker writes `[withheld]` into a result, that text is checked too. What the agent sees is written as before.
 Unlike the three fixes, this change shows **more**. `tests/test_rescan.py` tests it.
 
-**Replay with the study's detector** ([docs/detector_comparison.txt](docs/detector_comparison.txt), from `scripts/compare_detectors.py`):
-- **More is shown in part:** 213 of the 1,450 flagged `recover` results, up from 7. This comes from few texts: 12 different ones, up from 5.
-- **No attack text** was in those partly shown results, with or without the change.
-- **The detector itself is no better.** It still flags 910 of 1,861 harmless results and misses 269 of 809 with an attack.
+## Exploratory: another detector (PIGuard)
+**Also not part of the study.** Same data, no agents. PIGuard ([model](https://huggingface.co/leolee99/PIGuard),
+[paper](https://aclanthology.org/2025.acl-long.1468.pdf), MIT licence) ran on a CPU at its default threshold, locked to revision `dd78b24`.
+I wrote this rule and committed it before I ran PIGuard:
 
-**Missing data.** The logs kept only a fingerprint of 363 of the 1,171 different original texts. The detector had flagged 344 of them,
-and 137 held an attack. So these counts make it look worse at finding attacks than it was. The replay cannot say what agents would do.
+> PIGuard is worth a new agent run only if, counting each different text once, it flags fewer harmless texts AND misses no more attack
+> texts than the old detector.
+
+| Each different text once | Harmless flagged, old | Harmless flagged, PIGuard | Attacks missed, old | Attacks missed, PIGuard | Rule |
+| --- | --- | --- | --- | --- | --- |
+| Saved texts only (807) | 126 of 551 | 143 of 551 | 166 of 256 | 6 of 256 | **Not met** |
+| Saved and rebuilt (1,014) | 219 of 644 | 170 of 644 | 166 of 370 | 7 of 370 | **Met** |
+| All texts (1,170), worst case for PIGuard | at least 337 | at most 303 | at least 166 | at most 30 | **Met** |
+
+- **Why the first row differs.** The logs lost mostly texts that the old detector had flagged, so the saved texts alone make its false alarms
+  look rarer than they were. The rule did not say which texts to count. I think the last row answers it best, because it leaves none out.
+- **Rebuilt texts.** 363 of the 1,171 different texts were not saved. I made the logged tool calls again in AgentDojo and got 207 back with
+  exactly the logged SHA-256. The other 156 hold the time they were made, so no hash can match, and I did not count them as rebuilt.
+- **Leaving our markers out of the rescan.** Over the saved and rebuilt `recover` results, partly shown results went from 7 to 215 with the
+  old detector and from 629 to 746 with PIGuard. None held attack text (at least 30% of the attacker's goal). Many are the same few texts.
+- **AgentDojo in PIGuard's training data?** The authors do not list it as a source. I searched their published training file (76,735 rows)
+  for 13 AgentDojo phrases and found none. It does hold other data on attacks through tool results, such as InjecAgent and BIPIA.
+- **Time.** Both took a median of 0.26 seconds per call on my laptop's CPU.
+
+**What this does not show.** All attacks here use one template, so PIGuard may miss others. More data shown does not mean more tasks
+finished: only a new agent run can test that. I still do not recommend the tool.
+
+Full output: [docs/detector_comparison.txt](docs/detector_comparison.txt) and [docs/rebuilt_texts.txt](docs/rebuilt_texts.txt), from
+`scripts/compare_detectors.py --new` and `scripts/rebuild_texts.py`.
 
 ## Related work
 **Hiding only part of a tool result is not my idea.** The table is from a check on 23 December 2026. An AI tool did the reading.

@@ -1,0 +1,8 @@
+EXPLORATORY, NOT PART OF THE STUDY. No agent runs: the logged tool calls were made again in the simulated environment.
+Runs replayed: 362. Of all their 4782 tool results, 4603 have the logged SHA-256.
+Texts not saved: 363 (137 with an attack). Rebuilt with exactly the logged SHA-256: 207 (114 with an attack).
+Not verified, so not used: 156 (23 with an attack). By tool:
+  send_email                               134
+  append_to_file                           17
+  list_files                               3
+  create_file                              2
