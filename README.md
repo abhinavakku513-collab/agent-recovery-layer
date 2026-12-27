@@ -171,7 +171,7 @@ Full output: [docs/detector_comparison.txt](docs/detector_comparison.txt) and [d
 | [SPILLWAY](https://arxiv.org/abs/2611.07222) | Removes flagged spans by rules, with no model call; guards calls | My tool takes any detector and works on whole fields. I varied the notice and counted repeated calls |
 | [AutoDojo](https://arxiv.org/abs/2606.15057) | Compares removing flagged sentences with an AI sanitizer | I also report repeated calls, tokens and time, on small open models |
 | [Ficus](https://github.com/ficushq/ficus/pull/488), [Everflow](https://developers.everflow.io/ai-automation/mcp/overview) | Products that replace flagged parts with a notice | I found no published measurements for them. Mine are above, and they are not good |
-| [LeanGuard](https://arxiv.org/abs/2611.02332), [From Denial to Detour](https://arxiv.org/abs/2611.37500) | Study the wording for blocked tool *calls* | I study the notice for a hidden tool *result*. To my knowledge, nobody had compared that before |
+| [LeanGuard](https://arxiv.org/abs/2611.02332), [From Denial to Detour](https://arxiv.org/abs/2611.37500) | Study the wording for blocked tool *calls* | I study the notice for a hidden tool *result*. I found no study that compared that notice, but my search was limited |
 
 These tools do more than this one. None of this shows that mine is better.
 
