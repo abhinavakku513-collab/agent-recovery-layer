@@ -4,13 +4,15 @@
 2. The main run's logs: detector calls and seconds per flagged result, as logged on Colab. Nothing is run again.
 Times only: this says nothing about whether the agent did better."""
 import argparse, hashlib, platform, statistics, time
+import sys
 from pathlib import Path
 
 import analyze_notice as A
 import clean_main_runs as C
-from agent_recovery_layer import recover
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from recovery import recover     # the version in the study, not the package with the later fixes
 
 def p95(v):
     return sorted(v)[int(.95 * (len(v) - 1))]

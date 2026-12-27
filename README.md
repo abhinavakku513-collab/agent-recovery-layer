@@ -2,6 +2,9 @@
 
 > **Experimental. I do not recommend using this tool.** I keep it here as the record of a small study.
 
+> **Branch `fixes`.** The package on this branch has three fixes that I made after the study. **They were not part of the study.** All
+> results below are for the version without them, which is still in `src/recovery.py`. [What the fixes do](#fixes-made-after-the-study-this-branch-only).
+
 **The question.** AI agents read the results of their tools. Attackers can hide instructions in those results. This is called prompt
 injection. A detector can hide a suspicious result and leave a short notice in its place. But then agents finish fewer tasks. I
 asked two things. Does it help to word the notice differently? Does it help to hide only the flagged fields? The second idea is
@@ -49,7 +52,7 @@ small build tool. Run this in the repo folder:
 pip install .
 python examples/demo.py
 ```
-It uses a toy detector and made-up data. It also shows the known issues.
+It uses a toy detector and made-up data. It also shows what still goes wrong and what the later fixes change.
 
 **The one function.** `flagged` is any detector. It takes a text and returns True or False.
 ```python
@@ -74,13 +77,13 @@ and 0.45 seconds. A plain notice needed 1 call and 0.06 to 0.07 seconds. These t
 rest of the code took a median of 3.7 to 5.8 ms and at most 83 ms on my Windows laptop. Details: [docs/benchmark.txt](docs/benchmark.txt).
 
 ## Limits
-**Known issues, not fixed.** The package holds the code exactly as I tested it. A fix would need a new run.
-- **It can crash.** A list that contains itself, a complex number or a very long hexadecimal number in a result makes `recover()` raise an
-  exception. The caller must catch it and hide the result.
-- **The footer can be wrong.** If the detector flags a whole result but no single field, everything is shown, any attack included, above a
-  footer that says some fields were withheld. This is what happened in the 48 and
+**Issues in the version I tested, fixed on this branch only.** [What the fixes do](#fixes-made-after-the-study-this-branch-only).
+- **It could crash.** A list that contains itself, a complex number or a very long hexadecimal number in a result made `recover()` raise an
+  exception.
+- **The footer could be wrong.** If the detector flagged a whole result but no single field, everything was shown, any attack included, above a
+  footer that said some fields were withheld. This is what happened in the 48 and
   119 cases above; 10 and 8 of them held the attack text.
-- **Small inputs can grow.** YAML references can make a short result many times longer. There is no size limit.
+- **Small inputs could grow.** YAML references could make a short result many times longer. There was no size limit.
 
 **Never rely on it for** ([docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)):
 - Safe or true values. A false amount, date, email or IBAN looks like a true one, so the tool shows it. Never act on a shown value without
@@ -91,6 +94,33 @@ rest of the code took a median of 3.7 to 5.8 ms and at most 83 ms on my Windows 
 
 **The study was small.** I used two small models, one detector, one attack template and simulated tasks (AgentDojo). I cannot rule out a
 gain of up to 10 points in tasks finished.
+
+## Fixes made after the study (this branch only)
+**These fixes were not part of the study.** No agent has run with them, so I do not know what they do to tasks finished or attack success.
+The plan, the data and the reported results are unchanged. I still do not recommend the tool.
+
+`recover()` now hides the whole result in three more cases:
+1. **Any error**, in its own code or in the detector. It logs a warning with the type of the error, and does not raise.
+2. **The detector flags the whole result but no single field.**
+3. **Too long.** The result, or what would be shown of it, has more than 100,000 characters. This also hides long results that the
+   detector was never asked about. The longest saved result had 31,388.
+
+`tests/test_fixes.py` tests each fix. All its tests fail on the version in the study.
+
+**Replay on the saved tool results**, with the real detector on a CPU and no agents:
+- **More is hidden.** The logs kept the original text of 1,450 of the 1,621 flagged `recover` results. The old code hid 1,285 of them
+  completely, the new code 1,443. That is 158 more, all through fix 2.
+- **Flagged attacks:** the old code showed attack text in 15 of the 1,450, the new code in 0.
+- **Missed attacks are still shown.** The detector did not flag 269 other results that held attack text. Old and new code both show them.
+- **Not saved:** the original text of the other 171 flagged results. I could not replay them. The logs show that 162 were already
+  hidden. The other 9 were shown with nothing withheld, 3 of them with attack text. Fix 2 hides that kind.
+
+**Not fixed: the `[withheld]` marker sets off the detector.** The marker alone scores 0.9955 (flagged above 0.5). I took 60 harmless
+results that were not flagged and replaced one text value with the marker: 33 were then flagged. With all text values replaced, all 60
+were. So the check of the rebuilt result often reacts to the marker. Other words I tried also set it off, "n/a" least often (8 and 51
+of 60). I changed nothing for this.
+
+Full output: [docs/fixes_replay.txt](docs/fixes_replay.txt). To run it again: `uv run --extra detector python scripts/replay_fixes.py`.
 
 ## Related work
 **Hiding only part of a tool result is not my idea.** The table is from a check on 23 December 2026. An AI tool did the reading.

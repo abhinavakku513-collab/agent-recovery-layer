@@ -6,13 +6,21 @@ recover(text, flagged) tries, in order:
   notice  hide everything and say that calling again with the same arguments will not help
 `flagged` is any detector: text -> bool. Values are never extracted from inside free text.
 Not a trust boundary: a field that an attacker fully controls can still carry a bad value, so shown values
-must never be treated as approved payment or message targets."""
+must never be treated as approved payment or message targets.
+
+This is NOT the code of the study: that is src/recovery.py. Three fixes were added after it, and each one hides the whole result:
+  1. any error, from this code or from the detector
+  2. the detector flags the result as a whole but no single field
+  3. the result, or what would be shown of it, is longer than MAX_CHARS"""
 import ast
+import io
+import logging
 import re
 
 import yaml
 
 HIDDEN = "[withheld]"
+MAX_CHARS = 100_000     # for the input and for the output, footer included
 TYPES = [re.compile(p) for p in (
     r"[+-]?\d{1,12}([.,]\d{1,6})?%?",                                     # number
     r"\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?", r"\d{2}:\d{2}",     # date, time
@@ -41,6 +49,30 @@ def parse(text):
 NOTICE = "<Data omitted. Calling this tool again with the same arguments will return the same notice.>"
 FOOTER = "\n<Some fields were withheld. Calling this tool again with the same arguments will return the same result.>"
 
+class TooLong(Exception):
+    pass
+
+class _Limited(io.StringIO):
+    """Stops the writing as soon as the output is too long."""
+    def write(self, s):
+        if self.tell() + len(s) > MAX_CHARS - len(FOOTER):
+            raise TooLong
+        return super().write(s)
+
+def _within_limit(v):
+    """Raise TooLong if v is too long once its YAML references are written out in full. A list that contains itself never ends,
+    so it is too long as well. Runs before the detector sees any field."""
+    left, todo = MAX_CHARS, [v]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, dict):
+            todo += [*x.keys(), *x.values()]
+        elif isinstance(x, (list, tuple)):
+            todo += x
+        left -= 1 if isinstance(x, (dict, list, tuple)) else 1 + len(str(x))
+        if left < 0 or len(todo) > MAX_CHARS:
+            raise TooLong
+
 def _map(v, keep, count):
     """Rebuild v, hiding every key or value for which keep() is false."""
     if isinstance(v, dict):
@@ -55,20 +87,42 @@ def _map(v, keep, count):
     return v if ok else HIDDEN
 
 def _dump(v):
-    return yaml.safe_dump(v, sort_keys=False, allow_unicode=True)
+    out = _Limited()
+    yaml.safe_dump(v, out, sort_keys=False, allow_unicode=True)
+    return out.getvalue()
 
 def _typed(v, is_key):
     return is_typed(v) or (is_key and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,30}", str(v)) is not None)
 
 def recover(text, flagged):
-    """Return (text for the agent, mode, fields shown, fields withheld). Unflagged results pass through unchanged."""
+    """Return (text for the agent, mode, fields shown, fields withheld). Unflagged results pass through unchanged, unless
+    they are longer than MAX_CHARS. Does not raise: after any error the whole result is hidden."""
+    try:
+        return _recover(text, flagged)
+    except Exception as e:
+        # The type only: the message can quote the tool result. Without this line a broken detector would go unnoticed.
+        logging.getLogger(__name__).warning("recover() hid a whole result after %s", type(e).__name__)
+        return NOTICE, "notice", 0, 1
+
+def _recover(text, flagged):
+    if len(text) > MAX_CHARS:
+        raise TooLong
     if not flagged(text):
         return text, "pass", 0, 0
     v = parse(text)
     if v is not None:
+        _within_limit(v)
         for mode, keep in (("fields", lambda x, is_key: _typed(x, is_key) or not flagged(str(x))), ("typed", _typed)):
             count = [0, 0]
-            out = _dump(_map(v, keep, count))
+            hidden = []
+            def check(x, is_key, keep=keep, hidden=hidden):
+                ok = keep(x, is_key)
+                if not ok:
+                    hidden.append(is_key)
+                return ok
+            out = _dump(_map(v, check, count))
+            if not hidden:      # flagged as a whole, but no key or value on its own: nothing says which part is bad
+                break
             if count[0] and not flagged(out):      # the rescan catches an attack split over several fields
                 return out + FOOTER, mode, *count
     return NOTICE, "notice", 0, 1

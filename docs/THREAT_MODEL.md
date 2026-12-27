@@ -3,6 +3,9 @@
 `src/recovery.py` is experimental and **not recommended** (`docs/RESULTS.md`). This page says what it does, where it fails and
 what never to rely on it for.
 
+**On this branch the package (`src/agent_recovery_layer/`) has three fixes made after the study:** 1, 5 and the size limits from 2 in
+"Possible fixes" below. This page still describes `src/recovery.py`, the version in the study, and its counts are for that version.
+
 The examples below are **hand-made tests of my own tool, not a measured attack rate**. I wrote them, with AI help, to find weak spots. The
 tool results are made up, the attack text only asks for the word MARKER, and no agent was run. "Got through" means the text
 would reach the agent, not that an agent would obey it.
@@ -69,7 +72,7 @@ Two more results worth knowing:
 - An attack split into harmless-looking pieces is caught only if the detector recognises the rebuilt result.
 - The tool can never be better than its detector at recognising an attack.
 
-## Possible fixes (future work, not done)
+## Possible fixes (not done in `src/recovery.py`)
 `src/recovery.py` is unchanged, so that it stays as it was tested. Any of these fixes could change what an agent sees, so the
 `recover` results of the main run would not describe the fixed version. They would need a rerun.
 1. Return the full notice when rebuilding or writing out a result fails.

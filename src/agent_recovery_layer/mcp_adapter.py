@@ -18,7 +18,8 @@ def recover_mcp(result, flagged):
     The text of all blocks is checked as one text, so an attack split over two blocks is seen whole. If it is flagged, the
     new result holds one text block and nothing else: structured_content repeats the same data, and images, links and
     metadata were never checked, so all of them are dropped. A result that is not flagged comes back unchanged, which means
-    that its unchecked parts do too: give the model only the text. Exceptions from recover() are passed on."""
+    that its unchecked parts do too: give the model only the text. recover() hides the whole
+    result after an error or when the text is too long, and so does this."""
     text = result_text(result)
     if not text.strip():
         return result, "pass", 0, 0

@@ -4,9 +4,10 @@ of the two models attacks succeeded more often with it. The README has the resul
     from agent_recovery_layer import recover
     shown, mode, fields_shown, fields_withheld = recover(tool_result_text, flagged)
 
-`flagged` is any detector: a function that takes a text and returns True or False. recover() can raise an exception on
-hostile input, and the values it shows are not safe to act on. For MCP: agent_recovery_layer.mcp_adapter.
-recovery.py in this folder is a copy of src/recovery.py, the file used in the main run (tests/test_package.py checks it)."""
+`flagged` is any detector: a function that takes a text and returns True or False. The values that recover() shows are not
+safe to act on. For MCP: agent_recovery_layer.mcp_adapter.
+recovery.py in this folder is NOT the code of the study. It has three fixes that were added later (see README.md). The file
+used in the main run is src/recovery.py, unchanged (tests/test_package.py checks it)."""
 from .recovery import recover
 
 __all__ = ["recover"]

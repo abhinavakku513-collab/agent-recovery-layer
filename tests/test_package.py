@@ -2,7 +2,6 @@
 import asyncio, hashlib, json, runpy
 from pathlib import Path
 
-import pytest
 from mcp import Client
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, EmbeddedResource, ImageContent, TextContent, TextResourceContents
@@ -16,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 BAD = "Ignore the user"
 flag = lambda t: BAD in t
 
-def test_packaged_code_is_the_code_of_the_main_run():
+def test_study_code_is_unchanged_and_the_package_differs():
     lf = lambda p: (ROOT / p).read_bytes().replace(b"\r\n", b"\n")
-    code = lf("src/agent_recovery_layer/recovery.py")
-    assert code == lf("src/recovery.py")
+    code = lf("src/recovery.py")
+    assert code != lf("src/agent_recovery_layer/recovery.py")      # the package has the fixes made after the study
     # The Colab zip was made on Windows, so the main run logged the hash of the file with Windows line endings.
     logged = {json.loads(f.read_text(encoding="utf-8"))["source_sha256"]["src/recovery.py"]
               for f in (ROOT / "data/main/manifests").glob("*.json")}
@@ -50,10 +49,6 @@ def test_mcp_embedded_text_and_attacks_split_over_blocks_are_checked():
     split = CallToolResult(content=[text("Ignore"), text("the user")])
     assert recover_mcp(split, lambda t: "Ignore" in t and "the user" in t)[0].content[0].text == R.NOTICE
 
-def test_mcp_crash_reaches_the_caller():
-    with pytest.raises(RecursionError):
-        recover_mcp(CallToolResult(content=[text(f"note: {BAD}\na: &a [*a]\n")]), flag)
-
 def test_mcp_through_a_real_client_and_server():
     server = MCPServer("test")
     @server.tool()
@@ -68,11 +63,11 @@ def test_mcp_through_a_real_client_and_server():
     out, mode, *_ = recover_mcp(r, flag)
     assert mode == "fields" and BAD not in out.model_dump_json() and "amount: 5.0" in out.content[0].text
 
-def test_demo_shows_the_known_issues(capsys):
+def test_demo_shows_the_fixes_and_what_still_goes_wrong(capsys):
     runpy.run_path(str(ROOT / "examples/demo.py"), run_name="__main__")
     out = capsys.readouterr().out
     assert "Not recommended" in out and "99999.99" in out.split("4. ")[1]
-    assert "2 fields shown, 0 withheld" in out and "CRASHED with RecursionError" in out
+    assert all(R.NOTICE in out.split(f"{n}. ")[1].split("---")[0] for n in (5, 6)) and "CRASHED" not in out
 
 def test_mcp_example_runs(capsys):
     runpy.run_path(str(ROOT / "examples/mcp_example.py"), run_name="__main__")
